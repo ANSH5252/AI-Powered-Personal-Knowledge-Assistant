@@ -1,14 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { UploadCloud, Trash2, Send, Bot, User, Library, FileText, Loader2, LogOut } from 'lucide-react';
-import classNames from 'classnames';
+import { UploadCloud, Trash2, Send, Bot, User, File, Loader2, LogOut, Menu, Database } from 'lucide-react';
 
 export default function Dashboard() {
   const [documents, setDocuments] = useState([]);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [isUploading, setIsUploading] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
+  const [isChatLoading, setIsChatLoading] = useState(false);
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [user, setUser] = useState(null);
+  const messagesEndRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -18,7 +21,12 @@ export default function Dashboard() {
       return;
     }
     fetchDocuments();
+    fetchUser();
   }, []);
+
+  useEffect(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isChatLoading]);
 
   const getHeaders = () => {
     return {
@@ -29,6 +37,16 @@ export default function Dashboard() {
   const handleLogout = () => {
       localStorage.removeItem('token');
       navigate('/');
+  };
+
+  const fetchUser = async () => {
+      try {
+          const res = await fetch('http://localhost:5000/api/auth/me', { headers: getHeaders() });
+          if (res.ok) {
+              const data = await res.json();
+              setUser(data);
+          }
+      } catch(err) { console.error("Error fetching user", err); }
   };
 
   const fetchDocuments = async () => {
@@ -60,7 +78,7 @@ export default function Dashboard() {
     try {
       const res = await fetch('http://localhost:5000/api/upload', {
         method: 'POST',
-        headers: getHeaders(), // Don't set Content-Type with FormData
+        headers: getHeaders(), 
         body: formData,
       });
       if (res.status === 401) return handleLogout();
@@ -73,7 +91,8 @@ export default function Dashboard() {
     }
   };
 
-  const handleDeleteDocument = async (id) => {
+  const handleDelete = async (id) => {
+    setDeletingId(id);
     try {
       const res = await fetch(`http://localhost:5000/api/documents/${id}`, { 
           method: 'DELETE',
@@ -83,17 +102,18 @@ export default function Dashboard() {
       if (res.ok) fetchDocuments();
     } catch (err) {
       console.error("Delete error", err);
+    } finally {
+        setDeletingId(null);
     }
   };
 
-  const handleChat = async (e) => {
-    e.preventDefault();
+  const handleSend = async () => {
     if (!input.trim()) return;
 
     const userMessage = { role: 'user', content: input };
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
-    setIsTyping(true);
+    setIsChatLoading(true);
 
     try {
       const res = await fetch('http://localhost:5000/api/ai/chat', {
@@ -110,145 +130,207 @@ export default function Dashboard() {
     } catch (err) {
       setMessages((prev) => [...prev, { role: 'ai', content: "Error connecting to AI." }]);
     } finally {
-      setIsTyping(false);
+      setIsChatLoading(false);
     }
   };
 
   return (
-    <div className="flex h-screen w-full bg-[#0B0F19]">
-      {/* LEFT SIDEBAR: Library & Uploader */}
-      <aside className="w-80 h-full p-6 flex flex-col gap-6 border-r border-slate-800 glass-panel z-10 transition-all">
-        <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-3">
-            <div className="p-2 bg-indigo-500/20 rounded-xl shadow-inner shadow-indigo-500/30">
-                <Library className="text-teal-400 w-6 h-6" />
-            </div>
-            <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-br from-indigo-400 to-teal-400">
+    <div className="min-h-screen bg-[#030712] flex overflow-hidden relative text-slate-200 font-sans selection:bg-teal-500/30">
+      {/* Alive Background Elements */}
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+        <div className="absolute inset-0 bg-grid opacity-20" />
+        <div className="blob blob-1 opacity-40 mix-blend-screen" />
+        <div className="blob blob-3 opacity-30 mix-blend-screen" />
+      </div>
+
+      {/* Sidebar Overlay for Mobile */}
+      <div className={`fixed inset-0 bg-[#030712]/80 backdrop-blur-sm z-20 xl:hidden transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} onClick={() => setSidebarOpen(false)} />
+
+      {/* Sidebar */}
+      <aside className={`fixed xl:static inset-y-0 left-0 z-30 w-80 bg-[#0f172a]/60 backdrop-blur-3xl border-r border-white/10 transform transition-transform duration-300 ease-in-out flex flex-col ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'}`}>
+        <div className="flex h-16 shrink-0 items-center justify-between px-6 border-b border-white/10 bg-slate-900/40">
+            <span className="text-xl font-black bg-clip-text text-transparent bg-gradient-to-r from-teal-400 via-indigo-400 to-purple-400 flex items-center gap-3">
+                <div className="w-8 h-8 rounded-[0.6rem] bg-gradient-to-br from-indigo-500 to-teal-400 p-[1px]">
+                  <div className="w-full h-full rounded-[0.6rem] bg-[#030712] flex items-center justify-center">
+                    <Bot className="w-5 h-5 text-teal-400" />
+                  </div>
+                </div>
                 Neural Vault
-            </h1>
-            </div>
-            <button onClick={handleLogout} className="p-2 bg-slate-800 hover:bg-red-500/20 hover:text-red-400 rounded-xl transition-colors text-slate-400 cursor-pointer" title="Sign Out">
-                <LogOut className="w-4 h-4" />
-            </button>
+            </span>
         </div>
 
-        {/* Upload Dropzone */}
-        <label className={classNames("flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-2xl cursor-pointer transition-all duration-300 relative overflow-hidden", isUploading ? "border-teal-500/50 bg-teal-500/10" : "border-slate-700 hover:border-teal-500/50 hover:bg-slate-800/50")}>
-          {isUploading ? (
-              <Loader2 className="w-10 h-10 text-teal-400 mb-3 animate-spin"/>
-          ) : (
-              <UploadCloud className="w-10 h-10 text-slate-400 mb-3 group-hover:text-teal-400 transition-colors" />
-          )}
-          
-          <span className="text-sm font-medium z-10 text-slate-300">
-            {isUploading ? "Digesting PDFs..." : "Select PDFs to Vault"}
-          </span>
-          <span className="text-xs text-slate-500 mt-1 z-10">Accepts multiple files</span>
-          <input type="file" multiple accept=".pdf" className="hidden" onChange={handleFileUpload} disabled={isUploading} />
-        </label>
+        {/* Upload area */}
+        <div className="p-6">
+          <label
+            className={`flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-6 text-center transition-all cursor-pointer bg-slate-900/50 backdrop-blur-sm
+              ${isUploading ? 'border-teal-400 bg-teal-400/10 shadow-[0_0_20px_rgba(20,184,166,0.2)]' : 'border-white/10 hover:border-indigo-400/50 hover:bg-[#0f172a]'}
+              ${isUploading ? 'opacity-50 pointer-events-none' : ''}
+            `}
+          >
+            <input type="file" multiple accept=".pdf" className="hidden" onChange={handleFileUpload} disabled={isUploading} />
+            <UploadCloud className={`mx-auto h-10 w-10 mb-3 ${isUploading ? 'text-teal-400' : 'text-indigo-400'} group-hover:text-teal-400 transition-colors`} />
+            <p className="text-sm font-medium text-slate-300">
+              {isUploading ? 'Encrypting & Indexing...' : 'Drop PDFs here, or click to browse'}
+            </p>
+          </label>
+        </div>
 
-        <div className="h-px bg-gradient-to-r from-transparent via-slate-700 to-transparent my-2" />
-
-        {/* Document List */}
-        <div className="flex-1 overflow-y-auto space-y-3 pr-2 scrollbar-none">
-          <h2 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-            Your Documents <span className="text-[10px] bg-slate-800 px-2 py-0.5 rounded-full">{documents.length}</span>
-          </h2>
+        {/* Documents List */}
+        <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2 relative z-10 scrollbar-none">
+          <div className="px-2 mb-3 text-xs font-black uppercase tracking-wider text-slate-500">Indexed Knowledge Vectorizing</div>
           {documents.map((doc) => (
-            <div key={doc._id} className="group flex justify-between items-center p-3.5 bg-slate-800/40 rounded-xl border border-slate-700/50 hover:bg-slate-800 hover:border-slate-600 transition-all duration-300 shadow-md">
+            <div key={doc._id} className="group flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/5 shadow-sm">
               <div className="flex items-center gap-3 overflow-hidden">
-                <FileText className="w-[18px] h-[18px] text-teal-400 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
-                <span className="text-[13px] font-medium text-slate-300 truncate" title={doc.originalName}>{doc.originalName}</span>
+                <File className="w-5 h-5 text-teal-400/80 shrink-0 group-hover:text-teal-400 transition-colors" />
+                <span className="text-[13px] font-medium truncate text-slate-300 group-hover:text-white transition-colors">{doc.originalName}</span>
               </div>
-              <button onClick={() => handleDeleteDocument(doc._id)} className="p-1.5 text-slate-500 hover:text-red-400 hover:bg-slate-700 rounded-lg transition-colors shrink-0 opacity-0 group-hover:opacity-100 focus:opacity-100" title="Delete Document">
-                <Trash2 className="w-4 h-4" />
+              <button
+                onClick={() => handleDelete(doc._id)}
+                disabled={deletingId === doc._id}
+                className="p-1.5 rounded-xl text-slate-500 hover:text-red-400 hover:bg-red-400/10 opacity-0 group-hover:opacity-100 transition-all font-medium"
+              >
+                {deletingId === doc._id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
               </button>
             </div>
           ))}
-          {documents.length === 0 && !isUploading && (
-              <p className="text-xs text-slate-500 text-center italic mt-8">No documents in vault yet.</p>
+          {documents.length === 0 && (
+              <div className="text-center py-10 px-4 mt-4 rounded-xl border border-dashed border-white/10 block bg-slate-900/30">
+                  <p className="text-slate-500 text-[13px] font-medium">Vault is empty. Upload to start.</p>
+              </div>
           )}
+        </div>
+
+        {/* User Info & Logout */}
+        <div className="p-5 border-t border-white/10 shrink-0 bg-[#0f172a]/80 backdrop-blur-xl">
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3 overflow-hidden">
+                    {user?.avatar ? (
+                        <img src={user.avatar} alt="Avatar" className="w-10 h-10 rounded-full border border-white/10 object-cover shadow-sm bg-slate-800" />
+                    ) : (
+                        <div className="w-10 h-10 rounded-[0.8rem] bg-gradient-to-tr from-indigo-500 to-teal-500 flex items-center justify-center border border-white/10 shadow-sm shrink-0 text-white font-black text-lg">
+                            {user?.name?.charAt(0).toUpperCase() || <User className="w-5 h-5" />}
+                        </div>
+                    )}
+                    <div className="truncate">
+                        <p className="text-[13px] font-bold text-white truncate">{user?.name || "Initializing..."}</p>
+                        <p className="text-xs text-slate-400 truncate">{user?.email || "awaiting connection"}</p>
+                    </div>
+                </div>
+                <button 
+                  onClick={handleLogout}
+                  className="p-2.5 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white transition-colors border border-transparent hover:border-white/10"
+                  title="Sign out"
+                >
+                    <LogOut className="w-5 h-5" />
+                </button>
+            </div>
         </div>
       </aside>
 
-      {/* RIGHT MAIN: AI Chat Interface */}
-      <main className="flex-1 flex flex-col h-full bg-transparent relative">
-        {/* Chat Header */}
-        <header className="px-8 py-5 border-b border-slate-700/50 glass-panel flex items-center justify-between z-10 bg-slate-900/50 backdrop-blur-md">
-            <div>
-              <h2 className="text-lg font-semibold text-slate-100 drop-shadow-sm flex items-center gap-2">
-                  <Bot className="w-5 h-5 text-indigo-400" /> Neural Network Thread
-              </h2>
-              <p className="text-[13px] text-slate-400 mt-0.5">Ask qualitative questions securely across all your uploaded knowledge.</p>
+      {/* Main Chat Area */}
+      <main className="flex-1 flex flex-col h-screen relative z-10 xl:ml-0 bg-[#030712]/50 backdrop-blur-3xl xl:rounded-l-[2.5rem] border-l border-white/10 xl:my-2 xl:mr-2 shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+        <header className="h-16 shrink-0 flex items-center justify-between px-6 border-b border-white/10 backdrop-blur-xl bg-slate-900/40 xl:rounded-tl-[2.5rem]">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 xl:hidden transition-colors border border-white/5"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="flex flex-col">
+              <h1 className="text-lg font-black text-white flex items-center gap-2 tracking-tight">
+                  Interaction <span className="text-teal-400">Thread</span>
+              </h1>
             </div>
+          </div>
         </header>
 
-        {/* Messages Thread */}
-        <div className="flex-1 p-8 overflow-y-auto space-y-8 pb-32">
+        {/* Messages */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-8 scrollbar-none">
           {messages.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-slate-500 opacity-60">
-               <Bot className="w-20 h-20 mb-6 text-slate-600 drop-shadow-xl" strokeWidth={1} />
-               <p className="tracking-wide text-sm font-medium">SYSTEM ONLINE. WAITING FOR QUERY...</p>
+            <div className="h-full flex flex-col items-center justify-center text-slate-500 animate-fade-in opacity-0" style={{ animationDelay: '0.2s', animationFillMode: 'forwards' }}>
+                <div className="w-24 h-24 rounded-3xl bg-slate-800/50 flex items-center justify-center mb-8 border border-white/5 shadow-inner">
+                    <Database className="w-12 h-12 text-teal-500/50" />
+                </div>
+                <p className="text-xl font-bold tracking-tight text-white mb-2">System Online.</p>
+                <p className="text-sm font-medium text-slate-400">Ask your neural vector database complex qualitative questions.</p>
             </div>
           ) : (
-             messages.map((msg, i) => (
-              <div key={i} className={`flex gap-4 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                {msg.role === 'ai' && (
-                  <div className="w-9 h-9 rounded-full bg-teal-500/20 shadow-inner shadow-teal-500/30 flex shrink-0 items-center justify-center mt-1 outline outline-1 outline-teal-500/30">
-                    <Bot className="w-[18px] h-[18px] text-teal-400" />
-                  </div>
-                )}
-                
-                <div className={`px-5 py-4 max-w-[75%] font-medium text-[15px] leading-relaxed shadow-xl ${
+            messages.map((msg, idx) => (
+              <div
+                key={idx}
+                className={`flex gap-4 max-w-4xl mx-auto animate-fade-in ${
+                  msg.role === 'user' ? 'flex-row-reverse' : ''
+                }`}
+              >
+                <div className={`w-10 h-10 shrink-0 rounded-[1.2rem] flex items-center justify-center border shadow-sm ${
                   msg.role === 'user' 
-                    ? 'bg-gradient-to-br from-indigo-500 to-teal-500 text-white rounded-2xl rounded-tr-sm' 
-                    : 'glass-panel rounded-2xl rounded-tl-sm border-l-2 border-l-teal-500 text-slate-200 bg-slate-800/80'
+                    ? 'bg-gradient-to-br from-teal-500 to-indigo-500 border-white/10 overflow-hidden' 
+                    : 'bg-[#0f172a] border-white/10'
                 }`}>
-                  {msg.content}
+                  {msg.role === 'user' ? (
+                      user?.avatar ? (
+                          <img src={user.avatar} alt="Avatar" className="w-full h-full object-cover" />
+                      ) : <User className="w-5 h-5 text-white" />
+                  ) : (
+                      <Bot className="w-6 h-6 text-teal-400" />
+                  )}
                 </div>
-
-                {msg.role === 'user' && (
-                  <div className="w-9 h-9 rounded-full bg-[#0B0F19] flex shrink-0 items-center justify-center mt-1 outline outline-1 outline-teal-500/30 shadow-lg glow">
-                    <User className="w-[18px] h-[18px] text-teal-400" />
+                <div
+                  className={`px-6 py-4.5 rounded-[1.7rem] text-[15px] leading-relaxed shadow-2xl ${
+                    msg.role === 'user'
+                      ? 'bg-gradient-to-br from-indigo-500 to-teal-500 tracking-wide text-white font-medium shadow-teal-500/20'
+                      : 'bg-slate-800/80 backdrop-blur-md border border-white/5 text-slate-200 shadow-xl'
+                  }`}
+                  style={{
+                      borderTopRightRadius: msg.role === 'user' ? '6px' : '1.7rem',
+                      borderTopLeftRadius: msg.role === 'ai' ? '6px' : '1.7rem',
+                  }}
+                >
+                  <div className="prose prose-invert prose-p:leading-relaxed prose-pre:bg-[#030712] prose-pre:border prose-pre:border-white/10 max-w-none prose-p:my-0">
+                      {msg.content}
                   </div>
-                )}
+                </div>
               </div>
             ))
           )}
-          
-          {isTyping && (
-             <div className="flex gap-4 justify-start animate-fade-in">
-               <div className="w-9 h-9 rounded-full bg-teal-500/20 shadow-inner shadow-teal-500/30 flex shrink-0 items-center justify-center mt-1 outline outline-1 outline-teal-500/30">
-                 <Bot className="w-[18px] h-[18px] text-teal-400 animate-pulse" />
-               </div>
-               <div className="px-5 py-4 glass-panel rounded-2xl rounded-tl-sm flex items-center gap-1.5 h-12 shadow-md bg-slate-800/80">
-                 <div className="w-2.5 h-2.5 bg-teal-400/60 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                 <div className="w-2.5 h-2.5 bg-teal-400/60 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                 <div className="w-2.5 h-2.5 bg-teal-400/60 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-               </div>
-             </div>
+          {isChatLoading && (
+              <div className="flex gap-4 max-w-4xl mx-auto animate-fade-in">
+                  <div className="w-10 h-10 shrink-0 rounded-[1.2rem] flex items-center justify-center bg-[#0f172a] border border-white/10 shadow-sm">
+                      <Bot className="w-6 h-6 text-teal-400" />
+                  </div>
+                  <div className="px-6 py-5 rounded-[1.7rem] bg-slate-800/80 backdrop-blur-md border border-white/5 shadow-xl flex items-center gap-2.5" style={{ borderTopLeftRadius: '6px' }}>
+                      <div className="w-2.5 h-2.5 rounded-full bg-teal-400/80 animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <div className="w-2.5 h-2.5 rounded-full bg-teal-400/80 animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <div className="w-2.5 h-2.5 rounded-full bg-teal-400/80 animate-bounce" style={{ animationDelay: '300ms' }} />
+                  </div>
+              </div>
           )}
+          <div ref={messagesEndRef} />
         </div>
 
-        {/* Chat Input Footer */}
-        <footer className="absolute bottom-0 w-full p-6 pb-8 bg-gradient-to-t from-[#0B0F19] via-[#0B0F19] to-transparent pointer-events-none">
-          <form onSubmit={handleChat} className="flex relative items-center max-w-4xl mx-auto shadow-2xl pointer-events-auto">
-            <input 
-              type="text" 
-              value={input} 
-              onChange={e => setInput(e.target.value)} 
-              placeholder="Query your neural knowledge vault..." 
-              className="w-full bg-slate-800/80 border border-slate-700/80 text-slate-100 placeholder:text-slate-500 rounded-2xl pl-6 pr-16 py-[18px] text-[15px] focus:outline-none focus:border-teal-500/50 focus:ring-1 focus:ring-teal-500/50 transition-all backdrop-blur-xl hover:bg-slate-800/90"
+        {/* Input Area */}
+        <div className="p-4 sm:p-6 bg-[#030712]/60 backdrop-blur-2xl border-t border-white/10 xl:rounded-bl-[2.5rem]">
+          <div className="max-w-4xl mx-auto relative group">
+            <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500/20 to-teal-500/20 rounded-[2rem] blur opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+              placeholder="Ask anything about your documents..."
+              className="w-full relative bg-[#0f172a] border border-white/10 rounded-[1.8rem] pl-7 pr-16 py-4.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-all font-medium text-[15px]"
+              disabled={isChatLoading}
             />
-            <button 
-              type="submit" 
-              disabled={!input.trim() || isTyping}
-              className="absolute right-3 p-2.5 bg-gradient-to-br from-indigo-500 to-teal-500 hover:from-indigo-400 hover:to-teal-400 text-white rounded-[12px] disabled:opacity-40 transition-all shadow-md active:scale-95 cursor-pointer"
+            <button
+              onClick={handleSend}
+              disabled={!input.trim() || isChatLoading}
+              className="absolute right-2.5 top-2.5 p-3 rounded-[1.3rem] bg-gradient-to-br from-indigo-500 to-teal-400 text-white hover:shadow-[0_0_20px_rgba(20,184,166,0.4)] disabled:opacity-50 disabled:shadow-none disabled:hover:scale-100 disabled:cursor-not-allowed transition-all active:scale-95 shadow-md z-10"
             >
-              <Send className="w-[18px] h-[18px]" />
+              <Send className="w-5 h-5 -ml-0.5" />
             </button>
-          </form>
-        </footer>
+          </div>
+        </div>
       </main>
     </div>
   );

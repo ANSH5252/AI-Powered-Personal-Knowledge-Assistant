@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock, User, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
 import Logo from '../components/Logo';
 import { motion } from 'framer-motion';
-import { GoogleLogin } from '@react-oauth/google';
 import InteractiveBackground from '../components/InteractiveBackground';
 
 export default function AuthPage({ isLogin = true }) {
@@ -13,24 +12,6 @@ export default function AuthPage({ isLogin = true }) {
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
-  const handleGoogleSuccess = async (credentialResponse) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('http://localhost:5000/api/auth/google', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ credential: credentialResponse.credential }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Google auth failed');
-      localStorage.setItem('token', data.token);
-      navigate('/dashboard');
-    } catch (err) {
-      setError(err.message);
-      setLoading(false);
-    }
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -48,7 +29,11 @@ export default function AuthPage({ isLogin = true }) {
       localStorage.setItem('token', data.token);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.message);
+      if (err.message === 'Failed to fetch') {
+        setError('Cannot connect to the server. Please ensure the backend is running and your database is connected.');
+      } else {
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -92,25 +77,6 @@ export default function AuthPage({ isLogin = true }) {
             </motion.div>
           )}
 
-          {/* Google SSO */}
-          <div className="flex justify-center">
-            <GoogleLogin
-              onSuccess={handleGoogleSuccess}
-              onError={() => setError('Google login failed. Try again.')}
-              theme="filled_black"
-              shape="rectangular"
-              width="100%"
-              text={isLogin ? 'signin_with' : 'signup_with'}
-              size="large"
-            />
-          </div>
-
-          {/* Divider */}
-          <div className="flex items-center gap-3">
-            <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.07)' }} />
-            <span className="text-[11px] font-medium tracking-widest uppercase" style={{ color: 'rgba(255,255,255,0.25)' }}>or</span>
-            <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.07)' }} />
-          </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -120,8 +86,8 @@ export default function AuthPage({ isLogin = true }) {
                 <div className="relative">
                   <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'rgba(255,255,255,0.25)' }} />
                   <input
-                    type="text" required placeholder="Alex Johnson"
-                    className="field-input pl-10"
+                    type="text" required placeholder="Enter your full name"
+                    className="field-input !pl-[42px]"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   />
@@ -134,8 +100,8 @@ export default function AuthPage({ isLogin = true }) {
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'rgba(255,255,255,0.25)' }} />
                 <input
-                  type="email" required placeholder="you@example.com"
-                  className="field-input pl-10"
+                  type="email" required placeholder="Enter your email address"
+                  className="field-input !pl-[42px]"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />
@@ -148,8 +114,8 @@ export default function AuthPage({ isLogin = true }) {
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'rgba(255,255,255,0.25)' }} />
                 <input
                   type={showPass ? 'text' : 'password'}
-                  required placeholder="••••••••"
-                  className="field-input pl-10 pr-11"
+                  required placeholder="Create a password"
+                  className="field-input !pl-[42px] !pr-11"
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 />

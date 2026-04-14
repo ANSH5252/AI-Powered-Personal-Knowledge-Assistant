@@ -1,21 +1,11 @@
 import express from 'express';
 import upload from '../middleware/uploadMiddleware.js';
+import { uploadDocuments } from '../controllers/uploadController.js';
 
 const router = express.Router();
 
-// @desc    Upload a single PDF file
+// @desc    Upload multiple PDFs, chunk, embed, sync to Pinecone and MongoDB
 // @route   POST /api/upload
-// @access  Public (for now)
-router.post('/', upload.single('pdf'), (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ message: 'No file uploaded or invalid file type.' });
-  }
-  
-  res.status(200).json({
-    message: 'PDF uploaded successfully!',
-    filePath: req.file.path,
-    fileName: req.file.filename
-  });
-});
+router.post('/', upload, uploadDocuments);
 
 export default router;

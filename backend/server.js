@@ -21,8 +21,11 @@ const __dirname = path.dirname(__filename);
 app.use(cors());
 app.use(express.json()); 
 
+import documentRoutes from './routes/documentRoutes.js';
+
 app.use('/api/upload', uploadRoutes); 
 app.use('/api/ai', aiRoutes);
+app.use('/api/documents', documentRoutes);
 
 app.get('/api/health', (req, res) => {
     res.status(200).json({ status: 'success', message: 'API is running smoothly.' });

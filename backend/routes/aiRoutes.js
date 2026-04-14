@@ -1,10 +1,10 @@
 import express from 'express';
-import { summarizeDocument } from '../controllers/aiController.js';
+import { chatWithAI } from '../controllers/aiController.js';
 
 const router = express.Router();
 
-// @desc    Process a PDF file and return an AI summary
-// @route   POST /api/ai/summarize
-router.post('/summarize', summarizeDocument);
+// @desc    Query Pinecone for context and answer user chats via Huggingface/Groq
+// @route   POST /api/ai/chat
+router.post('/chat', chatWithAI);
 
 export default router;

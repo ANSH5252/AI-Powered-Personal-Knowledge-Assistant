@@ -1,6 +1,11 @@
 import mongoose from 'mongoose';
 
 const DocumentSchema = new mongoose.Schema({
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        required: true,
+        ref: 'User'
+    },
     originalName: {
         type: String,
         required: true,

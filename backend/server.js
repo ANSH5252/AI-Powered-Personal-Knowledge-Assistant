@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 import connectDB from './config/db.js';
 import uploadRoutes from './routes/uploadRoutes.js'; 
 import aiRoutes from './routes/aiRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -23,6 +24,7 @@ app.use(express.json());
 
 import documentRoutes from './routes/documentRoutes.js';
 
+app.use('/api/auth', authRoutes);
 app.use('/api/upload', uploadRoutes); 
 app.use('/api/ai', aiRoutes);
 app.use('/api/documents', documentRoutes);

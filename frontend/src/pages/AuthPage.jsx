@@ -4,21 +4,7 @@ import { Mail, Lock, User, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react
 import Logo from '../components/Logo';
 import { motion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
-import MeshBackground from '../components/MeshBackground';
-
-function CursorSpotlight() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const move = (e) => {
-      el.style.background = `radial-gradient(500px circle at ${e.clientX}px ${e.clientY}px, rgba(124,58,237,0.06), transparent 70%)`;
-    };
-    window.addEventListener('mousemove', move, { passive: true });
-    return () => window.removeEventListener('mousemove', move);
-  }, []);
-  return <div ref={ref} className="fixed inset-0 z-[1] pointer-events-none" />;
-}
+import InteractiveBackground from '../components/InteractiveBackground';
 
 export default function AuthPage({ isLogin = true }) {
   const [formData, setFormData] = useState({ name: '', email: '', password: '' });
@@ -69,9 +55,8 @@ export default function AuthPage({ isLogin = true }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#07070a] flex flex-col items-center justify-center relative overflow-hidden px-4 py-12">
-      <MeshBackground />
-      <CursorSpotlight />
+    <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden px-4 py-12 transparent-bg">
+      <InteractiveBackground />
 
       <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.98 }}

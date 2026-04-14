@@ -4,6 +4,7 @@ import {
   BrainCircuit, UploadCloud, Trash2, Send, Bot,
   User, File, Loader2, LogOut, Menu, X, Plus, Sparkles
 } from 'lucide-react';
+import Logo from '../components/Logo';
 
 const EMPTY_STATE_TIPS = [
   'Try "Summarize the key findings from chapter 3"',
@@ -134,13 +135,7 @@ export default function Dashboard() {
         {/* Logo */}
         <div className="flex items-center justify-between h-[60px] px-4 flex-shrink-0"
           style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-              style={{ background: 'linear-gradient(135deg,#7c3aed,#4f46e5)', boxShadow: '0 0 16px rgba(124,58,237,0.5)' }}>
-              <BrainCircuit className="w-4 h-4 text-white" strokeWidth={2.5} />
-            </div>
-            <span className="text-[15px] font-bold tracking-tight text-white">NeuralVault</span>
-          </div>
+          <Logo size="sm" />
           <button onClick={() => setSidebarOpen(false)} className="lg:hidden hover:text-white transition-colors"
             style={{ color: 'rgba(255,255,255,0.3)' }}>
             <X className="w-4 h-4" />

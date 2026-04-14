@@ -1,0 +1,161 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { Mail, Lock, User, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
+import Logo from '../components/Logo';
+import { motion } from 'framer-motion';
+import InteractiveBackground from '../components/InteractiveBackground';
+
+export default function AuthPage({ isLogin = true }) {
+  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+  const [showPass, setShowPass] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const navigate = useNavigate();
+
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(isLogin ? { email: formData.email, password: formData.password } : formData),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Authentication failed');
+      localStorage.setItem('token', data.token);
+      navigate('/dashboard');
+    } catch (err) {
+      if (err.message === 'Failed to fetch') {
+        setError('Cannot connect to the server. Please ensure the backend is running and your database is connected.');
+      } else {
+        setError(err.message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden px-4 py-12 transparent-bg">
+      <InteractiveBackground />
+
+      <motion.div
+        initial={{ opacity: 0, y: 24, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 w-full max-w-[400px]"
+      >
+        {/* Logo */}
+        <div className="flex flex-col items-center mb-8">
+          <Link to="/" className="flex flex-col items-center gap-3">
+            <Logo size="lg" />
+          </Link>
+          <h1 className="text-2xl font-bold tracking-tight text-white mt-5 mb-1">
+            {isLogin ? 'Welcome back' : 'Create your account'}
+          </h1>
+          <p className="text-sm text-center" style={{ color: 'rgba(226,232,240,0.4)' }}>
+            {isLogin ? 'Sign in to access your knowledge vault.' : 'Start chatting with your documents today.'}
+          </p>
+        </div>
+
+        {/* Card */}
+        <div className="glass-card rounded-2xl p-7 space-y-5">
+
+          {/* Error */}
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="px-4 py-3 rounded-xl text-sm font-medium text-center"
+              style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.25)', color: '#f87171' }}
+            >
+              {error}
+            </motion.div>
+          )}
+
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {!isLogin && (
+              <div>
+                <label className="block text-xs font-semibold mb-1.5" style={{ color: 'rgba(226,232,240,0.6)' }}>Full name</label>
+                <div className="relative">
+                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'rgba(255,255,255,0.25)' }} />
+                  <input
+                    type="text" required placeholder="Enter your full name"
+                    className="field-input !pl-[42px]"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  />
+                </div>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-semibold mb-1.5" style={{ color: 'rgba(226,232,240,0.6)' }}>Email address</label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'rgba(255,255,255,0.25)' }} />
+                <input
+                  type="email" required placeholder="Enter your email address"
+                  className="field-input !pl-[42px]"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1.5" style={{ color: 'rgba(226,232,240,0.6)' }}>Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'rgba(255,255,255,0.25)' }} />
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  required placeholder="Create a password"
+                  className="field-input !pl-[42px] !pr-11"
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass(!showPass)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 transition-colors"
+                  style={{ color: 'rgba(255,255,255,0.25)' }}
+                >
+                  {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-primary w-full py-3.5 text-[15px] mt-1"
+            >
+              {loading ? (
+                <Loader2 className="w-5 h-5 spin" />
+              ) : (
+                <>{isLogin ? 'Sign in' : 'Create account'} <ArrowRight className="w-4 h-4" /></>
+              )}
+            </button>
+          </form>
+        </div>
+
+        {/* Footer */}
+        <p className="text-center text-sm mt-5" style={{ color: 'rgba(255,255,255,0.3)' }}>
+          {isLogin ? "Don't have an account? " : 'Already have an account? '}
+          <Link
+            to={isLogin ? '/register' : '/login'}
+            className="font-semibold transition-colors"
+            style={{ color: '#a78bfa' }}
+          >
+            {isLogin ? 'Sign up for free' : 'Sign in'}
+          </Link>
+        </p>
+      </motion.div>
+    </div>
+  );
+}

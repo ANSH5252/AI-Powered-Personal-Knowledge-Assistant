@@ -66,7 +66,8 @@ export const uploadDocuments = async (req, res) => {
                 doc.metadata = { 
                     source: file.path,
                     originalName: file.originalname,
-                    chunk_id: chunkId
+                    chunk_id: chunkId,
+                    text: doc.pageContent
                 };
 
                 const vectorValues = await embeddings.embedQuery(doc.pageContent);

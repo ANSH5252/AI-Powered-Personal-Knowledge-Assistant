@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Bot, Mail, Lock, User, ArrowRight, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
+import ParticleBackground from '../components/ParticleBackground';
 
 export default function AuthPage({ isLogin = true }) {
   const [formData, setFormData] = useState({ name: '', email: '', password: '' });
@@ -62,137 +63,146 @@ export default function AuthPage({ isLogin = true }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#030712] flex items-center justify-center relative overflow-hidden py-12 px-4 sm:px-6 lg:px-8">
-      {/* Background Orbs */}
-      <div className="absolute inset-0 bg-grid opacity-30 pointer-events-none" />
-      <div className="blob blob-1 pointer-events-none" />
-      <div className="blob blob-2 pointer-events-none" />
+    <div className="min-h-screen bg-black flex items-center justify-center relative overflow-hidden py-12 px-4 sm:px-6 lg:px-8 font-sans">
+      
+      {/* Living Neural Web */}
+      <ParticleBackground />
 
       <motion.div 
-         initial={{ opacity: 0, scale: 0.95, y: 20 }}
+         initial={{ opacity: 0, scale: 0.9, y: 40 }}
          animate={{ opacity: 1, scale: 1, y: 0 }}
-         transition={{ duration: 0.6, ease: "easeOut" }}
-         className="w-full max-w-md space-y-8 z-10 glass-panel p-10 rounded-[2.5rem] border border-white/10 shadow-2xl relative backdrop-blur-3xl bg-[#0f172a]/60"
+         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+         className="w-full max-w-md space-y-8 z-10 conic-border-glow rounded-[2.5rem] p-0.5 shadow-[0_0_80px_rgba(45,212,191,0.15)]"
       >
-        {/* Header */}
-        <div className="flex flex-col items-center">
-            <Link to="/" className="w-16 h-16 rounded-[1.25rem] bg-gradient-to-br from-indigo-500 via-purple-500 to-teal-400 p-[1.5px] mb-6 hover:scale-105 transition-transform shadow-lg shadow-indigo-500/20">
-                <div className="w-full h-full rounded-[1.25rem] bg-[#030712] flex items-center justify-center">
-                <Bot className="w-8 h-8 text-teal-400" />
-                </div>
-            </Link>
-          <h2 className="text-3xl font-black text-white text-center tracking-tight">
-            {isLogin ? 'Welcome back' : 'Create an account'}
-          </h2>
-          <p className="mt-3 text-slate-400 text-center font-medium">
-            {isLogin ? "Enter your credentials to access your vault." : "Join Neural Vault and start chatting with documents."}
-          </p>
-        </div>
+        {/* Inner geometric content box */}
+        <div className="conic-border-inner glass-panel bg-black/60 rounded-[2.5rem] p-10 h-full w-full relative">
+          
+          {/* subtle inner shadow to look glassy */}
+          <div className="absolute inset-0 rounded-[2.5rem] shadow-[inset_0_0_40px_rgba(255,255,255,0.02)] pointer-events-none" />
 
-        {/* Error Message */}
-        {error && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-bold text-center">
-                {error}
-            </motion.div>
-        )}
+          {/* Header */}
+          <div className="flex flex-col items-center relative z-10">
+              <Link to="/" className="relative group mb-6">
+                 <div className="absolute inset-0 bg-teal-400 blur-xl opacity-40 group-hover:opacity-70 transition-opacity" />
+                 <div className="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center relative shadow-2xl group-hover:scale-105 transition-transform duration-500">
+                     <Bot className="w-8 h-8 text-teal-300" strokeWidth={1.5} />
+                 </div>
+              </Link>
+            <h2 className="text-3xl font-display font-bold text-white text-center tracking-tight">
+              {isLogin ? 'Establish Uplink' : 'Initialize Identity'}
+            </h2>
+            <p className="mt-3 text-slate-400 text-center text-sm font-medium tracking-wide">
+              {isLogin ? "Authenticate to access your encrypted matrix." : "Sync a new profile to open a neural vault."}
+            </p>
+          </div>
 
-        <div className="space-y-4 pt-2">
-            <div className="flex justify-center flex-col items-center w-full relative">
-                <GoogleLogin 
-                  onSuccess={handleGoogleSuccess} 
-                  onError={handleGoogleError}
-                  theme="filled_black"
-                  shape="pill"
-                  width="100%"
-                  text={isLogin ? "signin_with" : "signup_with"}
-                  size="large"
-                />
-            </div>
-            
-            <div className="relative flex items-center py-4">
-                <div className="flex-grow border-t border-white/10"></div>
-                <span className="flex-shrink-0 mx-4 text-slate-500 text-sm font-medium">or continue with</span>
-                <div className="flex-grow border-t border-white/10"></div>
-            </div>
+          {/* Error Message */}
+          {error && (
+              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-bold text-center backdrop-blur-sm">
+                  {error}
+              </motion.div>
+          )}
 
-            <form className="space-y-5" onSubmit={handleSubmit}>
-                {!isLogin && (
-                    <div className="relative group">
-                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                            <User className="h-5 w-5 text-slate-500 group-focus-within:text-teal-400 transition-colors" />
-                        </div>
-                        <input
-                            type="text"
-                            required
-                            className="block w-full pl-12 pr-4 py-3.5 border border-white/10 rounded-2xl leading-5 bg-[#030712]/50 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 sm:text-sm transition-all"
-                            placeholder="Full Name"
-                            value={formData.name}
-                            onChange={(e) => setFormData({...formData, name: e.target.value})}
-                        />
+          <div className="space-y-5 pt-8 relative z-10">
+              <div className="flex justify-center flex-col items-center w-full relative group">
+                  <div className="absolute inset-0 bg-white/10 blur-xl opacity-0 group-hover:opacity-50 transition-opacity rounded-full pointer-events-none" />
+                  <GoogleLogin 
+                    onSuccess={handleGoogleSuccess} 
+                    onError={handleGoogleError}
+                    theme="filled_black"
+                    shape="pill"
+                    width="100%"
+                    text={isLogin ? "signin_with" : "signup_with"}
+                    size="large"
+                  />
+              </div>
+              
+              <div className="relative flex items-center py-2">
+                  <div className="flex-grow border-t border-white/5"></div>
+                  <span className="flex-shrink-0 mx-4 text-slate-500 text-[11px] uppercase tracking-widest font-bold">Standard Uplink</span>
+                  <div className="flex-grow border-t border-white/5"></div>
+              </div>
+
+              <form className="space-y-4" onSubmit={handleSubmit}>
+                  {!isLogin && (
+                      <div className="relative group">
+                          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                              <User className="h-5 w-5 text-slate-500 group-focus-within:text-teal-400 transition-colors duration-300" />
+                          </div>
+                          <input
+                              type="text"
+                              required
+                              className="block w-full pl-12 pr-4 py-4 glass-panel border-white/10 hover:border-white/20 rounded-2xl bg-white/5 text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-teal-500/50 focus:border-teal-500 transition-all font-medium"
+                              placeholder="Alias / Full Name"
+                              value={formData.name}
+                              onChange={(e) => setFormData({...formData, name: e.target.value})}
+                          />
+                      </div>
+                  )}
+
+                  <div className="relative group">
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                        <Mail className="h-5 w-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors duration-300" />
                     </div>
-                )}
+                    <input
+                        type="email"
+                        required
+                        className="block w-full pl-12 pr-4 py-4 glass-panel border-white/10 hover:border-white/20 rounded-2xl bg-white/5 text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all font-medium"
+                        placeholder="Secure Email Address"
+                        value={formData.email}
+                        onChange={(e) => setFormData({...formData, email: e.target.value})}
+                    />
+                  </div>
+                  
+                  <div className="relative group">
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                        <Lock className="h-5 w-5 text-slate-500 group-focus-within:text-purple-400 transition-colors duration-300" />
+                    </div>
+                    <input
+                        type="password"
+                        required
+                        className="block w-full pl-12 pr-4 py-4 glass-panel border-white/10 hover:border-white/20 rounded-2xl bg-white/5 text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-purple-500/50 focus:border-purple-500 transition-all font-medium"
+                        placeholder="Master Password"
+                        value={formData.password}
+                        onChange={(e) => setFormData({...formData, password: e.target.value})}
+                    />
+                  </div>
 
-                <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <Mail className="h-5 w-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors" />
-                </div>
-                <input
-                    type="email"
-                    required
-                    className="block w-full pl-12 pr-4 py-3.5 border border-white/10 rounded-2xl leading-5 bg-[#030712]/50 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 sm:text-sm transition-all"
-                    placeholder="Email address"
-                    value={formData.email}
-                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                />
-                </div>
-                
-                <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <Lock className="h-5 w-5 text-slate-500 group-focus-within:text-purple-400 transition-colors" />
-                </div>
-                <input
-                    type="password"
-                    required
-                    className="block w-full pl-12 pr-4 py-3.5 border border-white/10 rounded-2xl leading-5 bg-[#030712]/50 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 sm:text-sm transition-all"
-                    placeholder="Password"
-                    value={formData.password}
-                    onChange={(e) => setFormData({...formData, password: e.target.value})}
-                />
-                </div>
+                  <button
+                      type="submit"
+                      disabled={loading}
+                      className="group relative w-full flex justify-center py-4 px-4 border border-transparent font-bold rounded-2xl text-white overflow-hidden transition-all shadow-xl active:scale-[0.98] mt-2"
+                  >
+                      <div className="absolute inset-0 bg-gradient-to-r from-teal-500 to-indigo-500 group-hover:scale-105 transition-transform duration-500" />
+                      {loading ? (
+                          <Loader2 className="w-5 h-5 animate-spin relative z-10 text-white" />
+                      ) : (
+                          <span className="flex items-center gap-2 relative z-10 tracking-wide text-[15px]">
+                              {isLogin ? 'Access Vault' : 'Generate Identity'}
+                              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                          </span>
+                      )}
+                  </button>
+              </form>
+          </div>
 
-                <button
-                    type="submit"
-                    disabled={loading}
-                    className="group relative w-full flex justify-center py-4 px-4 border border-transparent text-sm font-extrabold rounded-2xl text-white bg-gradient-to-r from-indigo-500 to-teal-500 hover:from-indigo-400 hover:to-teal-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#030712] focus:ring-teal-500 disabled:opacity-50 transition-all shadow-lg shadow-indigo-500/25 active:scale-[0.98]"
-                >
-                    {loading ? (
-                        <Loader2 className="w-6 h-6 animate-spin" />
-                    ) : (
-                        <span className="flex items-center gap-2">
-                            {isLogin ? 'Sign In' : 'Create Account'}
-                            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                        </span>
-                    )}
-                </button>
-            </form>
-        </div>
-
-        <div className="mt-8 text-center border-t border-white/5 pt-6">
-            {isLogin ? (
-                <p className="text-sm font-medium text-slate-400">
-                    Don't have an account?{' '}
-                    <Link to="/register" className="font-bold text-teal-400 hover:text-teal-300 transition-colors">
-                        Create one now
-                    </Link>
-                </p>
-            ) : (
-                <p className="text-sm font-medium text-slate-400">
-                    Already have an account?{' '}
-                    <Link to="/login" className="font-bold text-indigo-400 hover:text-indigo-300 transition-colors">
-                        Sign in here
-                    </Link>
-                </p>
-            )}
+          <div className="mt-8 text-center border-t border-white/5 pt-6 relative z-10">
+              {isLogin ? (
+                  <p className="text-xs font-semibold tracking-wide text-slate-400">
+                      Unidentified user?{' '}
+                      <Link to="/register" className="text-teal-400 hover:text-teal-300 hover:underline underline-offset-4 transition-all drop-shadow-[0_0_10px_rgba(45,212,191,0.5)]">
+                          Create Identity
+                      </Link>
+                  </p>
+              ) : (
+                  <p className="text-xs font-semibold tracking-wide text-slate-400">
+                      Already have an identity?{' '}
+                      <Link to="/login" className="text-indigo-400 hover:text-indigo-300 hover:underline underline-offset-4 transition-all drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]">
+                          Authenticate
+                      </Link>
+                  </p>
+              )}
+          </div>
         </div>
       </motion.div>
     </div>

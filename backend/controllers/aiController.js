@@ -32,7 +32,10 @@ export const chatWithAI = async (req, res) => {
         const searchResults = await pineconeIndex.namespace("").query({
             topK: 5,
             vector: queryEmbedding,
-            includeMetadata: true
+            includeMetadata: true,
+            filter: {
+                userId: req.user.id.toString()
+            }
         });
 
         // 3. Assemble the retrieved context

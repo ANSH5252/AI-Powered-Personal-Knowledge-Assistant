@@ -1,9 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock, User, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
 import Logo from '../components/Logo';
 import { motion } from 'framer-motion';
 import InteractiveBackground from '../components/InteractiveBackground';
+import BackendStatus from '../components/BackendStatus';
 
 export default function AuthPage({ isLogin = true }) {
   const [formData, setFormData] = useState({ name: '', email: '', password: '' });
@@ -42,6 +43,7 @@ export default function AuthPage({ isLogin = true }) {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden px-4 py-12 transparent-bg">
       <InteractiveBackground />
+      <BackendStatus />
 
       <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.98 }}

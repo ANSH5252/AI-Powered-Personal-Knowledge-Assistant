@@ -1,12 +1,10 @@
-<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="256" height="256" rx="64" fill="url(#paint0_linear)"/>
-<path d="M128 48L197.282 88V168L128 208L58.718 168V88L128 48Z" stroke="white" stroke-width="12" stroke-linejoin="round"/>
-<path d="M128 48V128M128 128L197.282 168M128 128L58.718 168" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="128" cy="128" r="24" fill="white"/>
-<defs>
-<linearGradient id="paint0_linear" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
-<stop stop-color="#4F46E5"/>
-<stop offset="1" stop-color="#14B8A6"/>
-</linearGradient>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="8" fill="url(#grad)"/>
+  <text x="16" y="22" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="14" fill="white" letter-spacing="-0.5">NV</text>
+  <defs>
+    <linearGradient id="grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#4f46e5"/>
+    </linearGradient>
+  </defs>
 </svg>

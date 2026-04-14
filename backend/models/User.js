@@ -13,28 +13,15 @@ const userSchema = new mongoose.Schema({
     },
     password: {
         type: String,
-        required: function() { return this.authProvider === 'local'; },
+        required: [true, 'Please add a password'],
     },
-    authProvider: {
-        type: String,
-        enum: ['local', 'google'],
-        default: 'local'
-    },
-    googleId: {
-        type: String,
-        sparse: true,
-        unique: true
-    },
-    avatar: {
-        type: String
-    }
 }, {
     timestamps: true,
 });
 
-userSchema.pre('save', async function (next) {
+userSchema.pre('save', async function () {
     if (!this.isModified('password')) {
-        next();
+        return;
     }
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);

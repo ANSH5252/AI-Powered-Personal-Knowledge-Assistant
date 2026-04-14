@@ -67,7 +67,8 @@ export const uploadDocuments = async (req, res) => {
                     source: file.path,
                     originalName: file.originalname,
                     chunk_id: chunkId,
-                    text: doc.pageContent
+                    text: doc.pageContent,
+                    userId: req.user.id.toString()
                 };
 
                 const vectorValues = await embeddings.embedQuery(doc.pageContent);
@@ -87,6 +88,7 @@ export const uploadDocuments = async (req, res) => {
 
             // 4. Save to MongoDB
             const newDoc = new Document({
+                user: req.user.id,
                 originalName: file.originalname,
                 fileName: file.path,
                 pineconeIds: pineconeIds

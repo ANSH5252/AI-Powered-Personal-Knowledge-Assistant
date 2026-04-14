@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --color-dark: #0f172a;
+  --color-darker: #020617;
+  --color-primary: #6366f1;
+  --color-secondary: #14b8a6;
+}
+
+@layer base {
+  body {
+    @apply bg-darker text-slate-200 antialiased h-screen w-screen overflow-hidden;
+    background-image: radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.15), transparent 25%),
+                      radial-gradient(circle at 85% 30%, rgba(20, 184, 166, 0.15), transparent 25%);
+  }
+}
+
+@layer components {
+    .glass-panel {
+      @apply bg-slate-900/50 backdrop-blur-xl border border-slate-700/50 shadow-2xl;
+    }
+}

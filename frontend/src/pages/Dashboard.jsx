@@ -5,6 +5,7 @@ import {
   User, File, Loader2, LogOut, Menu, X, Plus, Sparkles
 } from 'lucide-react';
 import Logo from '../components/Logo';
+import InteractiveBackground from '../components/InteractiveBackground';
 
 const EMPTY_STATE_TIPS = [
   'Try "Summarize the key findings from chapter 3"',
@@ -111,7 +112,8 @@ export default function Dashboard() {
   const initials = user?.name?.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() ?? '?';
 
   return (
-    <div className="flex h-screen bg-[#07070a] text-[#e2e8f0] overflow-hidden">
+    <div className="flex h-screen bg-transparent text-[#e2e8f0] overflow-hidden relative">
+      <InteractiveBackground />
 
       {/* ─── SIDEBAR BACKDROP (mobile) ─── */}
       {isSidebarOpen && (

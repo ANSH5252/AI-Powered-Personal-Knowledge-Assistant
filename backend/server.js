@@ -19,9 +19,10 @@ const PORT = process.env.PORT || 5000;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const allowedOrigin = process.env.FRONTEND_URL || '*';
 app.use(cors({
-    origin: process.env.FRONTEND_URL || '*',
-    credentials: true,
+    origin: allowedOrigin,
+    credentials: allowedOrigin !== '*',
 }));
 
 app.use(express.json()); 

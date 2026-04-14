@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { BrainCircuit, Mail, Lock, User, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
+import Logo from '../components/Logo';
 import { motion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
 import MeshBackground from '../components/MeshBackground';
@@ -80,16 +81,8 @@ export default function AuthPage({ isLogin = true }) {
       >
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <Link to="/" className="flex flex-col items-center gap-3 group">
-            <div className="relative">
-              <div className="absolute inset-0 rounded-2xl transition-all duration-500"
-                style={{ background: 'rgba(124,58,237,0.4)', filter: 'blur(16px)' }} />
-              <div className="relative w-14 h-14 rounded-2xl flex items-center justify-center"
-                style={{ background: 'linear-gradient(135deg, #7c3aed, #4f46e5)', boxShadow: '0 0 0 1px rgba(255,255,255,0.15) inset' }}>
-                <BrainCircuit className="w-7 h-7 text-white" strokeWidth={2} />
-              </div>
-            </div>
-            <span className="text-lg font-bold tracking-tight text-white">NeuralVault</span>
+          <Link to="/" className="flex flex-col items-center gap-3">
+            <Logo size="lg" />
           </Link>
           <h1 className="text-2xl font-bold tracking-tight text-white mt-5 mb-1">
             {isLogin ? 'Welcome back' : 'Create your account'}

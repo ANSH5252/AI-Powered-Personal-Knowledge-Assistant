@@ -1,5 +1,12 @@
 import multer from 'multer';
+import fs from 'fs';
 import path from 'path';
+
+// Ensure the uploads directory exists
+const uploadDir = 'uploads/';
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
 
 // 1. Set Storage Engine (Where and how to save)
 const storage = multer.diskStorage({

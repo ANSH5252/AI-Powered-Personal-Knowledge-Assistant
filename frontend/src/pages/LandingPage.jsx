@@ -1,162 +1,136 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Bot, Shield, Zap, Sparkles, Database, Lock, Cpu } from 'lucide-react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { Bot, Shield, Zap, Sparkles, BrainCircuit, Activity } from 'lucide-react';
+import { motion } from 'framer-motion';
+import ParticleBackground from '../components/ParticleBackground';
 
 export default function LandingPage() {
-  const { scrollYProgress } = useScroll();
-  const y = useTransform(scrollYProgress, [0, 1], [0, 300]);
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
-
   return (
-    <div className="min-h-screen bg-[#030712] flex flex-col relative overflow-hidden font-sans selection:bg-teal-500/30">
-      {/* Alive Background Elements */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <div className="absolute inset-0 bg-grid opacity-30" />
-        <div className="blob blob-1" />
-        <div className="blob blob-2" />
-        <div className="blob blob-3" />
-      </div>
+    <div className="min-h-screen bg-black flex flex-col relative overflow-hidden font-sans">
+      {/* Interactive Cyber Web */}
+      <ParticleBackground />
 
-      <nav className="relative z-10 w-full px-8 py-6 flex justify-between items-center max-w-7xl mx-auto border-b border-white/5 backdrop-blur-md">
+      <nav className="relative z-20 w-full px-8 py-6 flex justify-between items-center max-w-[1400px] mx-auto">
         <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="flex items-center gap-4"
+            className="flex items-center gap-4 group cursor-pointer"
         >
-          <div className="relative group">
-            <div className="absolute inset-0 bg-teal-400 blur-xl opacity-30 group-hover:opacity-60 transition-opacity" />
-            <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-teal-400 p-[1.5px]">
-              <div className="w-full h-full rounded-2xl bg-[#030712] flex items-center justify-center">
-                <Bot className="w-6 h-6 text-teal-400" />
-              </div>
+          <div className="relative">
+            <div className="absolute inset-0 bg-teal-400 blur-2xl opacity-20 group-hover:opacity-60 transition-opacity duration-500" />
+            <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md shadow-2xl">
+              <Bot className="w-6 h-6 text-teal-400 group-hover:scale-110 transition-transform duration-500" strokeWidth={1.5} />
             </div>
           </div>
-          <span className="text-2xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-slate-400 tracking-tight">
-            Neural Vault
+          <span className="text-2xl font-display font-bold tracking-tight text-white drop-shadow-lg">
+            NeuralVault<span className="text-teal-400">.</span>
           </span>
         </motion.div>
 
         <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut", delay: 0.1 }}
             className="flex items-center gap-8"
         >
-          <Link to="/login" className="text-sm font-semibold text-slate-300 hover:text-white transition-all hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]">Sign In</Link>
-          <Link to="/register" className="relative group inline-flex items-center justify-center">
-             <div className="absolute inset-0 bg-white rounded-full blur group-hover:scale-110 transition-transform opacity-20" />
-             <div className="relative text-sm font-bold bg-white text-black px-7 py-3 rounded-full hover:bg-slate-200 transition-all active:scale-95 shadow-2xl">
-                 Get Started Free
-             </div>
+          <Link to="/login" className="text-sm font-semibold text-slate-300 hover:text-white transition-colors tracking-wide">Sign In</Link>
+          <Link to="/register" className="glass-button px-7 py-3 rounded-2xl flex items-center justify-center group overflow-hidden">
+             <div className="absolute inset-0 bg-gradient-to-r from-teal-500/20 to-indigo-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+             <span className="relative text-sm font-bold tracking-wide text-white drop-shadow">Initialize Core</span>
           </Link>
         </motion.div>
       </nav>
 
-      <main className="flex-1 flex flex-col items-center justify-center relative z-10 text-center px-4 pt-24 pb-32 max-w-6xl mx-auto">
+      <main className="flex-1 flex flex-col items-center justify-center relative z-10 text-center px-4 max-w-7xl mx-auto w-full pb-32 pt-20">
+        
+        {/* Floating AI Badge */}
         <motion.div 
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.1, ease: "easeOut" }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-teal-500/30 bg-teal-500/10 text-teal-300 text-sm font-bold mb-10 shadow-[0_0_30px_rgba(20,184,166,0.15)] filter backdrop-blur-md"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-8 relative group"
         >
-          <Sparkles className="w-5 h-5 text-teal-400" /> Groundbreaking AI Knowledge Retrieval
+            <div className="absolute inset-0 bg-teal-500 blur-[40px] opacity-20 group-hover:opacity-40 transition-opacity duration-700 rounded-full" />
+            <div className="relative glass-panel rounded-full px-6 py-2 flex items-center gap-3 border-teal-500/30">
+                <Sparkles className="w-4 h-4 text-teal-400 animate-pulse" />
+                <span className="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-indigo-300 tracking-widest uppercase">
+                    Quantum Context Engine v2.0
+                </span>
+            </div>
         </motion.div>
         
         <motion.h1 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
-            className="text-6xl md:text-[5.5rem] font-black text-white tracking-tighter leading-[1.05] mb-8 drop-shadow-2xl"
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="text-7xl md:text-[7rem] font-display font-bold text-white tracking-tighter leading-[1.05] drop-shadow-2xl mb-8 relative z-10"
         >
-          Talk directly to your <br/>
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-teal-400 animate-pulse" style={{ animationDuration: '3s' }}>
-            unstructured data.
+          Absolute <br/>
+          <span className="relative inline-block">
+             <span className="absolute inset-0 bg-gradient-to-r from-indigo-500 to-teal-400 blur-3xl opacity-30 animate-pulse" />
+             <span className="relative text-transparent bg-clip-text bg-gradient-to-br from-white via-slate-100 to-slate-500">
+               Cognitive Retrieval.
+             </span>
           </span>
         </motion.h1>
         
         <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.3, ease: "easeOut" }}
-            className="text-xl md:text-2xl text-slate-400 max-w-3xl mb-14 leading-relaxed font-medium"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1.5, delay: 0.6 }}
+            className="text-xl md:text-2xl text-slate-400 max-w-3xl mb-14 leading-relaxed font-light tracking-wide"
         >
-          Securely index limitless PDFs into an isolated neural network constraint. Ask complex, qualitative questions and get immediate context-aware replies.
+          Abandon static search. NeuralVault vectorizes your unformatted documents into an aggressive, ultra-low latency semantic mind. Connect instantly.
         </motion.p>
 
         <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.4, ease: "easeOut" }}
+            transition={{ duration: 1, delay: 0.7 }}
             className="flex items-center gap-6"
         >
-          <Link to="/register" className="group relative inline-flex items-center justify-center">
-            <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 to-teal-500 rounded-2xl blur-lg group-hover:scale-110 opacity-70 transition-transform duration-500" />
-            <div className="relative px-10 py-5 rounded-2xl bg-gradient-to-r from-indigo-500 to-teal-500 text-white font-extrabold text-xl shadow-2xl group-hover:-translate-y-1 group-active:translate-y-1 transition-all duration-300">
-                Deploy Your Vault
+          <Link to="/register" className="relative group">
+            <div className="absolute inset-x-0 -bottom-2 h-full bg-gradient-to-r from-teal-500 to-indigo-500 blur-2xl opacity-40 group-hover:opacity-70 group-hover:scale-110 transition-all duration-700" />
+            <div className="relative glass-panel border-white/20 bg-white/10 hover:bg-white/15 px-12 py-5 rounded-[2rem] flex items-center justify-center gap-3 overflow-hidden shadow-2xl transition-all duration-300 active:scale-95">
+                <BrainCircuit className="w-6 h-6 text-teal-300" />
+                <span className="text-xl font-bold text-white tracking-wide">Sync Brain</span>
             </div>
           </Link>
-          <a href="#architecture" className="px-10 py-5 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-xl hover:bg-white/10 transition-all backdrop-blur-xl group flex items-center gap-3">
-            <Cpu className="w-6 h-6 text-slate-400 group-hover:text-white transition-colors" />
-            View Architecture
-          </a>
+        </motion.div>
+
+        {/* Abstract 3D Hero Element / Data Shards */}
+        <motion.div
+           initial={{ opacity: 0, y: 100 }}
+           animate={{ opacity: 1, y: 0 }}
+           transition={{ duration: 1.5, delay: 1, ease: "easeOut" }}
+           className="w-full max-w-[1000px] mt-24 relative pointer-events-none"
+        >
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal-500/50 to-transparent shadow-[0_0_30px_rgba(45,212,191,0.5)]" />
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12 relative z-10 px-4">
+                <div className="glass-panel rounded-3xl p-8 border-t-teal-500/30 transform hover:-translate-y-2 transition-transform duration-500 animate-float" style={{ animationDelay: '0s' }}>
+                    <Zap className="w-8 h-8 text-teal-400 mb-6 drop-shadow-md" />
+                    <h3 className="text-xl font-bold text-white mb-2 font-display">Tachyon Indexing</h3>
+                    <p className="text-slate-400 text-sm leading-relaxed">PDF matrices are immediately shattered, embedded, and mapped into Pinecone vector spaces within milliseconds.</p>
+                </div>
+
+                <div className="glass-panel rounded-3xl p-8 border-t-indigo-500/30 transform hover:-translate-y-2 transition-transform duration-500 animate-float" style={{ animationDelay: '2s' }}>
+                    <Activity className="w-8 h-8 text-indigo-400 mb-6 drop-shadow-md" />
+                    <h3 className="text-xl font-bold text-white mb-2 font-display">Fluid Attention</h3>
+                    <p className="text-slate-400 text-sm leading-relaxed">HuggingFace deeply scans contextual dimensions, ignoring literal keywords for aggressive, highly intent-driven semantic targeting.</p>
+                </div>
+
+                <div className="glass-panel rounded-3xl p-8 border-t-purple-500/30 transform hover:-translate-y-2 transition-transform duration-500 animate-float" style={{ animationDelay: '4s' }}>
+                    <Shield className="w-8 h-8 text-purple-400 mb-6 drop-shadow-md" />
+                    <h3 className="text-xl font-bold text-white mb-2 font-display">Encrypted Horizons</h3>
+                    <p className="text-slate-400 text-sm leading-relaxed">Your semantic chunks are isolated by rigorous JWT parameters. Absolutely zero bleed-over between cognitive vaults.</p>
+                </div>
+            </div>
+            
+            <div className="absolute bottom-0 w-full h-[300px] bg-gradient-to-t from-black to-transparent z-0 blur-xl pointer-events-none" />
         </motion.div>
       </main>
-
-      <motion.section 
-          id="architecture" 
-          style={{ y, opacity }}
-          className="relative z-10 py-32 border-t border-white/5 bg-gradient-to-b from-[#030712] to-[#0A0515]"
-      >
-         <div className="max-w-7xl mx-auto px-8">
-            <div className="text-center mb-20">
-                <h2 className="text-4xl md:text-5xl font-black text-white mb-6 tracking-tight">Built on the Edge.</h2>
-                <p className="text-xl text-slate-400 max-w-2xl mx-auto font-medium">Your knowledge is transformed into 384-dimensional mathematical vectors, queried at lightspeed.</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {/* Card 1 */}
-                <motion.div 
-                    whileHover={{ y: -10, scale: 1.02 }}
-                    className="p-10 rounded-[2rem] bg-slate-900/40 border border-white/10 backdrop-blur-3xl shadow-2xl relative overflow-hidden group"
-                >
-                <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl -mr-10 -mt-10 group-hover:bg-indigo-500/20 transition-colors" />
-                <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-indigo-500/20 to-indigo-500/5 border border-indigo-500/20 flex items-center justify-center mb-8 shadow-inner shadow-indigo-500/20">
-                    <Zap className="w-8 h-8 text-indigo-400" />
-                </div>
-                <h3 className="text-2xl font-extrabold text-white mb-4">Milli-second Search</h3>
-                <p className="text-slate-400 leading-relaxed font-medium">Pinecone's highly optimized vector algorithms retrieve the exact semantic context matching your prompt almost instantly.</p>
-                </motion.div>
-
-                {/* Card 2 */}
-                <motion.div 
-                    whileHover={{ y: -10, scale: 1.02 }}
-                    className="p-10 rounded-[2rem] bg-slate-900/40 border border-white/10 backdrop-blur-3xl shadow-2xl relative overflow-hidden group"
-                >
-                <div className="absolute top-0 left-0 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl -ml-10 -mt-10 group-hover:bg-teal-500/20 transition-colors" />
-                <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-teal-500/20 to-teal-500/5 border border-teal-500/20 flex items-center justify-center mb-8 shadow-inner shadow-teal-500/20">
-                    <Lock className="w-8 h-8 text-teal-400" />
-                </div>
-                <h3 className="text-2xl font-extrabold text-white mb-4">Hardened Privacy</h3>
-                <p className="text-slate-400 leading-relaxed font-medium">Backed by JWT and Google OAuth logic. Your embeddings are strictly siloed; absolutely zero context bleed occurs between sessions.</p>
-                </motion.div>
-
-                {/* Card 3 */}
-                <motion.div 
-                    whileHover={{ y: -10, scale: 1.02 }}
-                    className="p-10 rounded-[2rem] bg-slate-900/40 border border-white/10 backdrop-blur-3xl shadow-2xl relative overflow-hidden group"
-                >
-                <div className="absolute bottom-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-3xl -mr-10 -mb-10 group-hover:bg-purple-500/20 transition-colors" />
-                <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 border border-purple-500/20 flex items-center justify-center mb-8 shadow-inner shadow-purple-500/20">
-                    <Database className="w-8 h-8 text-purple-400" />
-                </div>
-                <h3 className="text-2xl font-extrabold text-white mb-4">Limitless Digestion</h3>
-                <p className="text-slate-400 leading-relaxed font-medium">Built to handle intense chunking. Upload colossal dense PDFs and allow the system to chunk, overlap, and embed automatically.</p>
-                </motion.div>
-            </div>
-         </div>
-      </motion.section>
     </div>
   );
 }

@@ -230,7 +230,7 @@ export default function Dashboard() {
       {/* ════════════════════
           MAIN PANEL
       ════════════════════ */}
-      <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-h-0 overflow-hidden relative z-10">
 
         {/* Topbar */}
         <header className="flex items-center gap-3 h-[60px] px-5 flex-shrink-0"

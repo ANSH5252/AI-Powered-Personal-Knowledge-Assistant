@@ -1,7 +1,25 @@
+import { useRef, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, BrainCircuit, Zap, Lock, Layers, Sparkles, ChevronRight } from 'lucide-react';
 import MeshBackground from '../components/MeshBackground';
+
+// Cursor-following spotlight overlay
+function CursorSpotlight() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const move = (e) => {
+      el.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(124,58,237,0.07), transparent 70%)`;
+    };
+    window.addEventListener('mousemove', move, { passive: true });
+    return () => window.removeEventListener('mousemove', move);
+  }, []);
+  return (
+    <div ref={ref} className="fixed inset-0 z-[1] pointer-events-none transition-none" />
+  );
+}
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 24 },
@@ -46,6 +64,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#07070a] overflow-hidden relative flex flex-col">
       <MeshBackground />
+      <CursorSpotlight />
 
       {/* ── NAV ─────────────────────────────────── */}
       <nav className="relative z-20 flex items-center justify-between max-w-6xl mx-auto w-full px-6 py-5">

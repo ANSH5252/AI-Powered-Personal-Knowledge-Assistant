@@ -1,135 +1,171 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, BrainCircuit, Zap, Lock, BarChart3, ChevronRight } from 'lucide-react';
-import AuroraBackground from '../components/AuroraBackground';
+import { ArrowRight, BrainCircuit, Zap, Lock, Layers, Sparkles, ChevronRight } from 'lucide-react';
+import MeshBackground from '../components/MeshBackground';
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 24 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] },
+  transition: { duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] },
 });
 
 const FEATURES = [
   {
     icon: Zap,
-    color: 'text-violet-400',
-    bg: 'bg-violet-500/10',
-    border: 'border-violet-500/20',
-    title: 'Instant Semantic Search',
-    desc: 'Pinecone vector search returns context-aware answers from gigabytes of documents in milliseconds.',
+    label: 'Instant retrieval',
+    title: 'Millisecond semantic search',
+    desc: 'Pinecone\'s vector engine finds the exact passage matching your intent across thousands of pages — instantly.',
+    gradient: 'from-violet-500/20 to-transparent',
+    iconBg: 'rgba(124,58,237,0.15)',
+    iconColor: '#a78bfa',
+    glow: 'rgba(124,58,237,0.2)',
+  },
+  {
+    icon: Layers,
+    label: 'Multi-document',
+    title: 'Cross-document synthesis',
+    desc: 'Upload multiple PDFs. Ask a single question and get an answer synthesized intelligently across all of them.',
+    gradient: 'from-blue-500/20 to-transparent',
+    iconBg: 'rgba(59,130,246,0.15)',
+    iconColor: '#60a5fa',
+    glow: 'rgba(59,130,246,0.2)',
   },
   {
     icon: Lock,
-    color: 'text-blue-400',
-    bg: 'bg-blue-500/10',
-    border: 'border-blue-500/20',
-    title: 'Per-User Data Isolation',
-    desc: 'Every document and embedding is strictly scoped to your account via JWT authentication.',
-  },
-  {
-    icon: BarChart3,
-    color: 'text-indigo-400',
-    bg: 'bg-indigo-500/10',
-    border: 'border-indigo-500/20',
-    title: 'Multi-Document RAG',
-    desc: 'Upload multiple PDFs. The AI synthesizes across all of them to give holistic, accurate answers.',
+    label: 'Private & secure',
+    title: 'Per-account data isolation',
+    desc: 'Every embedding is cryptographically scoped to your account. Zero leakage between users, guaranteed.',
+    gradient: 'from-indigo-500/20 to-transparent',
+    iconBg: 'rgba(99,102,241,0.15)',
+    iconColor: '#818cf8',
+    glow: 'rgba(99,102,241,0.2)',
   },
 ];
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#080808] text-white flex flex-col relative overflow-hidden">
-      <AuroraBackground />
+    <div className="min-h-screen bg-[#07070a] overflow-hidden relative flex flex-col">
+      <MeshBackground />
 
-      {/* ── NAV ── */}
-      <nav className="relative z-10 flex items-center justify-between max-w-6xl mx-auto w-full px-6 py-5">
-        <motion.div {...fadeUp(0)} className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center shadow-[0_0_20px_rgba(124,58,237,0.5)]">
-            <BrainCircuit className="w-4 h-4 text-white" strokeWidth={2} />
+      {/* ── NAV ─────────────────────────────────── */}
+      <nav className="relative z-20 flex items-center justify-between max-w-6xl mx-auto w-full px-6 py-5">
+        <motion.div {...fadeUp(0)} className="flex items-center gap-3">
+          <div className="relative">
+            <div className="absolute inset-0 rounded-xl"
+              style={{ background: 'rgba(124,58,237,0.35)', filter: 'blur(12px)' }} />
+            <div className="relative w-9 h-9 rounded-xl flex items-center justify-center pulse-glow"
+              style={{ background: 'linear-gradient(135deg, #7c3aed, #4f46e5)' }}>
+              <BrainCircuit className="w-5 h-5 text-white" strokeWidth={2} />
+            </div>
           </div>
-          <span className="text-base font-bold tracking-tight text-white">NeuralVault</span>
+          <span className="text-[17px] font-bold tracking-tight text-white">NeuralVault</span>
         </motion.div>
 
         <motion.div {...fadeUp(0.05)} className="flex items-center gap-3">
-          <Link to="/login" className="btn-ghost text-sm px-5 py-2.5">Sign in</Link>
-          <Link to="/register" className="btn-primary text-sm px-5 py-2.5">
-            Get started <ArrowRight className="w-4 h-4" />
+          <Link to="/login" className="btn-secondary text-sm py-2 px-5">Sign in</Link>
+          <Link to="/register" className="btn-primary text-sm py-2 px-5">
+            Get started free <ArrowRight className="w-4 h-4" />
           </Link>
         </motion.div>
       </nav>
 
-      {/* ── HERO ── */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-6 pt-10 pb-20">
+      {/* ── HERO ─────────────────────────────────── */}
+      <main className="relative z-10 flex-1 flex flex-col items-center text-center px-6 pt-16 pb-24">
 
         {/* Badge */}
-        <motion.div {...fadeUp(0.1)} className="mb-8">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider text-violet-300 uppercase"
-            style={{ background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.25)' }}>
-            <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
-            AI-powered knowledge retrieval
+        <motion.div {...fadeUp(0.1)} className="mb-7">
+          <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase px-5 py-2 rounded-full"
+            style={{
+              background: 'rgba(124,58,237,0.12)',
+              border: '1px solid rgba(139,92,246,0.3)',
+              color: '#c4b5fd',
+              boxShadow: '0 0 20px rgba(124,58,237,0.12)',
+            }}>
+            <Sparkles className="w-3.5 h-3.5" />
+            Powered by Pinecone · HuggingFace · MongoDB
           </span>
         </motion.div>
 
-        {/* Headline */}
+        {/* Heading */}
         <motion.h1
-          {...fadeUp(0.2)}
-          className="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.07] max-w-4xl mb-6"
+          {...fadeUp(0.18)}
+          className="text-5xl sm:text-6xl md:text-[5.5rem] font-extrabold leading-[1.06] tracking-[-0.03em] max-w-4xl mb-6"
         >
-          Talk to your documents.{' '}
-          <span className="text-gradient-purple">Instantly.</span>
+          <span className="text-hero">Your documents,</span>{' '}
+          <br className="hidden sm:block" />
+          <span className="text-accent">finally intelligent.</span>
         </motion.h1>
 
         {/* Sub */}
         <motion.p
-          {...fadeUp(0.3)}
-          className="text-lg md:text-xl text-white/40 max-w-2xl mb-10 leading-relaxed font-normal"
+          {...fadeUp(0.26)}
+          className="text-lg md:text-xl max-w-2xl mb-10 leading-relaxed"
+          style={{ color: 'rgba(226,232,240,0.5)' }}
         >
-          NeuralVault transforms your PDFs into a searchable neural knowledge base. Ask any question. Get precise, context-aware answers in seconds.
+          Upload any PDF. Ask anything. NeuralVault's semantic vector engine retrieves context-aware, precise answers in milliseconds — across all your files at once.
         </motion.p>
 
         {/* CTAs */}
-        <motion.div {...fadeUp(0.4)} className="flex items-center gap-4">
-          <Link to="/register" className="btn-primary px-8 py-3.5 text-base">
-            Start for free <ArrowRight className="w-4 h-4" />
+        <motion.div {...fadeUp(0.34)} className="flex flex-wrap items-center justify-center gap-4">
+          <Link to="/register" className="btn-primary text-base px-8 py-4">
+            Start for free <ArrowRight className="w-5 h-5" />
           </Link>
-          <Link to="/login" className="btn-ghost px-8 py-3.5 text-base">
-            Sign in
+          <Link to="/login" className="btn-secondary text-base px-8 py-4">
+            Sign in to your vault
           </Link>
         </motion.div>
 
-        {/* Social proof */}
-        <motion.p {...fadeUp(0.5)} className="mt-8 text-xs text-white/20 tracking-wide">
-          No credit card required · Full data isolation · Powered by Pinecone & HuggingFace
+        <motion.p {...fadeUp(0.42)} className="mt-6 text-xs"
+          style={{ color: 'rgba(255,255,255,0.2)' }}>
+          No credit card · Full data isolation · Ready in 30 seconds
         </motion.p>
 
-        {/* ── FEATURE CARDS (Bento) ── */}
+        {/* ── FEATURE GRID ─────────────────────── */}
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 48 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full max-w-5xl mt-24 grid grid-cols-1 md:grid-cols-3 gap-4"
+          transition={{ duration: 1, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          className="w-full max-w-5xl mt-24 grid grid-cols-1 md:grid-cols-3 gap-5"
         >
-          {FEATURES.map(({ icon: Icon, color, bg, border, title, desc }) => (
-            <div
-              key={title}
-              className="glass glass-inset rounded-2xl p-6 text-left group hover:border-white/10 transition-colors duration-300"
-            >
-              <div className={`w-10 h-10 rounded-xl ${bg} border ${border} flex items-center justify-center mb-4`}>
-                <Icon className={`w-5 h-5 ${color}`} strokeWidth={1.5} />
+          {FEATURES.map(({ icon: Icon, label, title, desc, iconBg, iconColor, glow }) => (
+            <div key={title} className="glass-card glass-card-hover rounded-2xl p-7 text-left group relative overflow-hidden">
+              {/* Glow behind icon */}
+              <div className="absolute top-4 left-4 w-24 h-24 rounded-full pointer-events-none"
+                style={{ background: glow, filter: 'blur(30px)', opacity: 0.6 }} />
+
+              {/* Label */}
+              <span className="inline-block text-[10px] font-bold tracking-[0.15em] uppercase mb-5 px-2.5 py-1 rounded-md"
+                style={{ background: iconBg, color: iconColor, border: `1px solid ${iconColor}30` }}>
+                {label}
+              </span>
+
+              {/* Icon */}
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-5 relative"
+                style={{ background: iconBg, border: `1px solid ${iconColor}40` }}>
+                <Icon className="w-5 h-5" style={{ color: iconColor }} strokeWidth={1.8} />
               </div>
-              <h3 className="text-sm font-semibold text-white mb-2">{title}</h3>
-              <p className="text-xs text-white/40 leading-relaxed">{desc}</p>
-              <div className={`mt-5 flex items-center gap-1 text-xs font-medium ${color} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}>
-                Learn more <ChevronRight className="w-3 h-3" />
+
+              <h3 className="text-[15px] font-semibold text-white mb-2">{title}</h3>
+              <p className="text-sm leading-relaxed" style={{ color: 'rgba(226,232,240,0.45)' }}>{desc}</p>
+
+              <div className="mt-6 flex items-center gap-1 text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                style={{ color: iconColor }}>
+                Learn more <ChevronRight className="w-3.5 h-3.5" />
               </div>
             </div>
           ))}
         </motion.div>
-      </main>
 
-      {/* Bottom gradient fade */}
-      <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#080808] to-transparent pointer-events-none z-10" />
+        {/* Bottom glow line */}
+        <motion.div
+          initial={{ scaleX: 0, opacity: 0 }}
+          animate={{ scaleX: 1, opacity: 1 }}
+          transition={{ duration: 1.2, delay: 0.7 }}
+          className="w-full max-w-5xl mt-20 h-px"
+          style={{ background: 'linear-gradient(90deg, transparent, rgba(139,92,246,0.5), rgba(99,102,241,0.5), transparent)' }}
+        />
+
+      </main>
     </div>
   );
 }

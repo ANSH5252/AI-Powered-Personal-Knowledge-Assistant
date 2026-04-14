@@ -43,16 +43,18 @@ export default function Dashboard() {
   const getHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` });
   const handleLogout = () => { localStorage.removeItem('token'); navigate('/'); };
 
+  const API = import.meta.env.VITE_API_URL;
+
   const fetchUser = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/auth/me', { headers: getHeaders() });
+      const res = await fetch(`${API}/api/auth/me`, { headers: getHeaders() });
       if (res.ok) setUser(await res.json());
     } catch {}
   };
 
   const fetchDocuments = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/documents', { headers: getHeaders() });
+      const res = await fetch(`${API}/api/documents`, { headers: getHeaders() });
       if (res.status === 401) { handleLogout(); return; }
       setDocuments(await res.json());
     } catch (err) { console.error(err); }
@@ -65,7 +67,7 @@ export default function Dashboard() {
     const formData = new FormData();
     Array.from(files).forEach((f) => formData.append('pdfs', f));
     try {
-      const res = await fetch('http://localhost:5000/api/upload', {
+      const res = await fetch(`${API}/api/upload`, {
         method: 'POST', headers: getHeaders(), body: formData,
       });
       if (res.status === 401) return handleLogout();
@@ -80,7 +82,7 @@ export default function Dashboard() {
   const handleDelete = async (id) => {
     setDeletingId(id);
     try {
-      const res = await fetch(`http://localhost:5000/api/documents/${id}`, {
+      const res = await fetch(`${API}/api/documents/${id}`, {
         method: 'DELETE', headers: getHeaders(),
       });
       if (res.status === 401) return handleLogout();
@@ -96,7 +98,7 @@ export default function Dashboard() {
     setInput('');
     setIsChatLoading(true);
     try {
-      const res = await fetch('http://localhost:5000/api/ai/chat', {
+      const res = await fetch(`${API}/api/ai/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...getHeaders() },
         body: JSON.stringify({ message: userMsg.content }),

@@ -277,3 +277,58 @@ body {
   50%      { box-shadow: 0 0 24px rgba(124,58,237,0.8); }
 }
 .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+
+/* ========================= */
+/* CHAT LIST                 */
+/* ========================= */
+.chat-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  color: rgba(226,232,240,0.55);
+  position: relative;
+}
+.chat-item:hover {
+  background: rgba(255,255,255,0.04);
+  color: rgba(226,232,240,0.85);
+}
+.chat-item.active {
+  background: rgba(124,58,237,0.12);
+  border: 1px solid rgba(124,58,237,0.25);
+  color: #c4b5fd;
+}
+.chat-item .chat-delete {
+  opacity: 0;
+  flex-shrink: 0;
+  transition: opacity 0.15s, color 0.15s;
+  color: rgba(255,255,255,0.2);
+}
+.chat-item:hover .chat-delete {
+  opacity: 1;
+}
+.chat-item .chat-delete:hover {
+  color: #f87171;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.chat-slide-in {
+  animation: slideIn 0.25s ease-out both;
+}
+
+/* Section divider in sidebar */
+.sidebar-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0 0.25rem;
+  padding-bottom: 0.5rem;
+  color: rgba(255,255,255,0.2);
+}

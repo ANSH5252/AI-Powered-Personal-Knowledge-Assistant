@@ -272,6 +272,11 @@ body {
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 0.8s linear infinite; }
 
+@keyframes backend-ping {
+  75%, 100% { transform: scale(2); opacity: 0; }
+}
+.backend-ping { animation: backend-ping 1s cubic-bezier(0,0,0.2,1) infinite; }
+
 @keyframes pulse-glow {
   0%,100% { box-shadow: 0 0 8px rgba(124,58,237,0.4);  }
   50%      { box-shadow: 0 0 24px rgba(124,58,237,0.8); }
@@ -285,20 +290,23 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.5rem;
+  padding: 0.45rem 0.625rem;
   border-radius: 0.5rem;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-  color: rgba(226,232,240,0.55);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  color: rgba(226,232,240,0.65);
   position: relative;
+  border: 1px solid rgba(255,255,255,0.05);
+  background: rgba(255,255,255,0.03);
 }
 .chat-item:hover {
-  background: rgba(255,255,255,0.04);
-  color: rgba(226,232,240,0.85);
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.09);
+  color: rgba(226,232,240,0.9);
 }
 .chat-item.active {
   background: rgba(124,58,237,0.12);
-  border: 1px solid rgba(124,58,237,0.25);
+  border: 1px solid rgba(124,58,237,0.3);
   color: #c4b5fd;
 }
 .chat-item .chat-delete {
@@ -331,4 +339,46 @@ body {
   padding: 0 0.25rem;
   padding-bottom: 0.5rem;
   color: rgba(255,255,255,0.2);
+}
+
+/* ========================= */
+/* TEXT NOTE MODAL            */
+/* ========================= */
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes modalSlideUp {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.note-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: modalFadeIn 0.25s ease-out;
+}
+
+.note-modal-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 28px;
+  border-radius: 20px;
+  background: rgba(14,12,24,0.92);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.04) inset,
+    0 32px 80px rgba(0,0,0,0.6),
+    0 0 60px rgba(59,130,246,0.08);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  animation: modalSlideUp 0.35s cubic-bezier(0.16,1,0.3,1);
 }

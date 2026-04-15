@@ -27,26 +27,53 @@ export default function BackendStatus() {
 
     return (
         <div
-            className="fixed bottom-4 left-4 z-50 flex items-center gap-2 select-none"
             title={config.label}
-            style={{ opacity: 0.65 }}
+            style={{
+                position: 'fixed',
+                bottom: '16px',
+                left: '16px',
+                zIndex: 50,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                userSelect: 'none',
+                opacity: 0.65,
+            }}
         >
             {/* Pulsing ring */}
-            <span className="relative flex h-2 w-2">
+            <span style={{ position: 'relative', display: 'flex', height: '8px', width: '8px' }}>
                 {status !== 'offline' && (
                     <span
-                        className="absolute inline-flex h-full w-full rounded-full animate-ping"
-                        style={{ backgroundColor: config.pulse, opacity: 0.75 }}
+                        className="backend-ping"
+                        style={{
+                            position: 'absolute',
+                            display: 'inline-flex',
+                            height: '100%',
+                            width: '100%',
+                            borderRadius: '9999px',
+                            backgroundColor: config.pulse,
+                            opacity: 0.75,
+                        }}
                     />
                 )}
                 <span
-                    className="relative inline-flex rounded-full h-2 w-2"
-                    style={{ backgroundColor: config.color }}
+                    style={{
+                        position: 'relative',
+                        display: 'inline-flex',
+                        borderRadius: '9999px',
+                        height: '8px',
+                        width: '8px',
+                        backgroundColor: config.color,
+                    }}
                 />
             </span>
             <span
-                className="text-[10px] font-medium tracking-wide hidden sm:block"
-                style={{ color: config.color }}
+                style={{
+                    fontSize: '10px',
+                    fontWeight: 500,
+                    letterSpacing: '0.05em',
+                    color: config.color,
+                }}
             >
                 {config.label}
             </span>

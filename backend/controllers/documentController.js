@@ -37,13 +37,15 @@ export const deleteDocument = async (req, res) => {
             console.log(`🧹 Deleted vectors from Pinecone for: ${document.fileName}`);
         }
 
-        // 2. Delete local PDF file using an absolute path strategy
-        const absolutePath = path.resolve(document.fileName);
-        if (fs.existsSync(absolutePath)) {
-            fs.unlinkSync(absolutePath);
-            console.log(`📁 Deleted local file: ${absolutePath}`);
-        } else {
-            console.log(`⚠️ Local file not found at: ${absolutePath}, skipping file system delete.`);
+        // 2. Delete local PDF file (only for pdf-type documents)
+        if (document.docType !== 'text') {
+            const absolutePath = path.resolve(document.fileName);
+            if (fs.existsSync(absolutePath)) {
+                fs.unlinkSync(absolutePath);
+                console.log(`📁 Deleted local file: ${absolutePath}`);
+            } else {
+                console.log(`⚠️ Local file not found at: ${absolutePath}, skipping file system delete.`);
+            }
         }
 
         // 3. Delete from MongoDB

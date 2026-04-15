@@ -12,7 +12,12 @@ const DocumentSchema = new mongoose.Schema({
     },
     fileName: {
         type: String,
-        required: true,
+        default: '',
+    },
+    docType: {
+        type: String,
+        enum: ['pdf', 'text'],
+        default: 'pdf',
     },
     pineconeIds: {
         type: [String],

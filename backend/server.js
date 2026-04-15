@@ -28,11 +28,15 @@ app.use(cors({
 app.use(express.json()); 
 
 import documentRoutes from './routes/documentRoutes.js';
+import chatRoutes from './routes/chatRoutes.js';
+import textNoteRoutes from './routes/textNoteRoutes.js';
 
 app.use('/api/auth', authRoutes);
 app.use('/api/upload', uploadRoutes); 
 app.use('/api/ai', aiRoutes);
 app.use('/api/documents', documentRoutes);
+app.use('/api/chats', chatRoutes);
+app.use('/api/notes', textNoteRoutes);
 
 app.get('/api/health', (req, res) => {
     res.status(200).json({ status: 'success', message: 'API is running smoothly.' });

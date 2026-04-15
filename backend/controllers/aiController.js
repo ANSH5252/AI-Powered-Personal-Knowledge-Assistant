@@ -2,6 +2,7 @@ import { ChatGroq } from '@langchain/groq';
 import { PromptTemplate } from '@langchain/core/prompts';
 import { HuggingFaceInferenceEmbeddings } from '@langchain/community/embeddings/hf';
 import { pinecone } from '../utils/pineconeClient.js';
+import Chat from '../models/Chat.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -19,10 +20,28 @@ const embeddings = new HuggingFaceInferenceEmbeddings({
 
 export const chatWithAI = async (req, res) => {
     try {
-        const { message } = req.body;
+        const { message, chatId } = req.body;
         if (!message) return res.status(400).json({ message: "Message is required." });
 
         console.log(`🤖 User asked: "${message}"`);
+
+        // ── Resolve or create the chat document ──
+        let chat;
+        if (chatId) {
+            chat = await Chat.findOne({ _id: chatId, userId: req.user._id });
+            if (!chat) return res.status(404).json({ message: "Chat not found." });
+        } else {
+            // Auto-title from first message (max 40 chars)
+            const autoTitle = message.length > 40 ? message.slice(0, 40) + '…' : message;
+            chat = await Chat.create({
+                userId: req.user._id,
+                title: autoTitle,
+                messages: [],
+            });
+        }
+
+        // Push the user message
+        chat.messages.push({ role: 'user', content: message });
 
         // 1. Embed the user's message
         const queryEmbedding = await embeddings.embedQuery(message);
@@ -41,9 +60,6 @@ export const chatWithAI = async (req, res) => {
         // 3. Assemble the retrieved context
         let contextText = "";
         if (searchResults.matches && searchResults.matches.length > 0) {
-            // we combine the string representations of the matched chunks. 
-            // In uploadController, we didn't save the chunk 'text' inside metadata! 
-            // WAIT, wait, in uploadController I did NOT save 'text' inside metadata!
             const contextChunks = searchResults.matches.map(match => match.metadata?.text || "").join("\n\n");
             contextText = contextChunks;
         }
@@ -69,8 +85,16 @@ export const chatWithAI = async (req, res) => {
             question: message
         });
 
+        const aiAnswer = response.content;
+
+        // Push the AI response and save the chat
+        chat.messages.push({ role: 'ai', content: aiAnswer });
+        await chat.save();
+
         res.status(200).json({
-            answer: response.content
+            answer: aiAnswer,
+            chatId: chat._id,
+            chatTitle: chat.title,
         });
 
     } catch (error) {

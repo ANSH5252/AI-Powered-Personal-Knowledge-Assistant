@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   BrainCircuit, UploadCloud, Trash2, Send, Bot,
-  User, File, Loader2, LogOut, Menu, X, Plus, Sparkles,
-  MessageSquare, PenLine
+  User, File, FileText, Loader2, LogOut, Menu, X, Plus, Sparkles,
+  MessageSquare, PenLine, NotebookPen
 } from 'lucide-react';
 import Logo from '../components/Logo';
 import InteractiveBackground from '../components/InteractiveBackground';
@@ -30,6 +30,13 @@ export default function Dashboard() {
   const [chatList, setChatList]         = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
   const [deletingChatId, setDeletingChatId] = useState(null);
+
+  // ── Text note modal state ──
+  const [isNoteModalOpen, setNoteModalOpen] = useState(false);
+  const [noteTitle, setNoteTitle]           = useState('');
+  const [noteContent, setNoteContent]       = useState('');
+  const [isSavingNote, setIsSavingNote]     = useState(false);
+  const [noteError, setNoteError]           = useState(null);
 
   const messagesEndRef = useRef(null);
   const fileInputRef   = useRef(null);
@@ -99,6 +106,36 @@ export default function Dashboard() {
       if (res.ok) fetchDocuments();
     } catch (err) { console.error(err); }
     finally { setDeletingId(null); }
+  };
+
+  /* ════════════════════════════
+     TEXT NOTE FUNCTIONS
+  ════════════════════════════ */
+  const handleSaveNote = async () => {
+    if (!noteTitle.trim() || !noteContent.trim()) return;
+    setIsSavingNote(true);
+    setNoteError(null);
+    try {
+      const res = await fetch(`${API}/api/notes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getHeaders() },
+        body: JSON.stringify({ title: noteTitle.trim(), content: noteContent.trim() }),
+      });
+      if (res.status === 401) return handleLogout();
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.message || 'Failed to save note');
+      }
+      // Success — close modal, reset fields, refresh docs
+      setNoteModalOpen(false);
+      setNoteTitle('');
+      setNoteContent('');
+      fetchDocuments();
+    } catch (err) {
+      setNoteError(err.message);
+    } finally {
+      setIsSavingNote(false);
+    }
   };
 
   /* ════════════════════════════
@@ -269,7 +306,7 @@ export default function Dashboard() {
                 disabled={deletingChatId === chat._id}
               >
                 {deletingChatId === chat._id
-                  ? <Loader2 className="w-3 h-3 spin text-red-400" />
+                  ? <Loader2 className="w-3 h-3 spin" style={{ color: '#f87171' }} />
                   : <Trash2 className="w-3 h-3" />}
               </button>
             </div>
@@ -279,8 +316,8 @@ export default function Dashboard() {
         {/* ── Divider ── */}
         <div className="mx-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
 
-        {/* ── Upload Documents ── */}
-        <div className="px-3 py-3 flex-shrink-0">
+        {/* ── Upload / Add Note Buttons ── */}
+        <div className="px-3 py-3 flex-shrink-0" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
@@ -296,6 +333,26 @@ export default function Dashboard() {
               : <><Plus className="w-3.5 h-3.5" /> Add documents</>}
           </button>
           <input ref={fileInputRef} type="file" multiple accept=".pdf" className="hidden" onChange={handleFileUpload} />
+
+          <button
+            onClick={() => { setNoteModalOpen(true); setNoteError(null); }}
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-[13px] font-semibold transition-all duration-200"
+            style={{
+              background: 'rgba(59,130,246,0.08)',
+              border: '1px solid rgba(59,130,246,0.2)',
+              color: '#93c5fd',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.background = 'rgba(59,130,246,0.15)';
+              e.currentTarget.style.borderColor = 'rgba(59,130,246,0.35)';
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.background = 'rgba(59,130,246,0.08)';
+              e.currentTarget.style.borderColor = 'rgba(59,130,246,0.2)';
+            }}
+          >
+            <NotebookPen className="w-3.5 h-3.5" /> Add text note
+          </button>
         </div>
 
         {/* ── Document list ── */}
@@ -309,7 +366,7 @@ export default function Dashboard() {
               style={{ border: '1px dashed rgba(255,255,255,0.06)' }}>
               <UploadCloud className="w-5 h-5 mb-1.5" style={{ color: 'rgba(255,255,255,0.12)' }} />
               <p className="text-[11px]" style={{ color: 'rgba(255,255,255,0.2)' }}>
-                Upload PDFs to get started
+                Upload PDFs or add text notes
               </p>
             </div>
           )}
@@ -321,16 +378,28 @@ export default function Dashboard() {
               onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.04)'}
               onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
             >
-              <File className="w-3.5 h-3.5 flex-shrink-0" style={{ color: '#a78bfa' }} />
+              {doc.docType === 'text'
+                ? <FileText className="w-3.5 h-3.5 flex-shrink-0" style={{ color: '#60a5fa' }} />
+                : <File className="w-3.5 h-3.5 flex-shrink-0" style={{ color: '#a78bfa' }} />
+              }
               <span className="text-xs truncate flex-1">{doc.originalName}</span>
+              {doc.docType === 'text' && (
+                <span style={{
+                  fontSize: '9px', fontWeight: 600, color: '#60a5fa',
+                  background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.2)',
+                  borderRadius: '4px', padding: '1px 5px', flexShrink: 0, letterSpacing: '0.04em',
+                }}>TXT</span>
+              )}
               <button
                 onClick={() => handleDelete(doc._id)}
                 disabled={deletingId === doc._id}
-                className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-all duration-150 hover:text-red-400"
+                className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-all duration-150"
                 style={{ color: 'rgba(255,255,255,0.2)' }}
+                onMouseEnter={e => e.currentTarget.style.color = '#f87171'}
+                onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.2)'}
               >
                 {deletingId === doc._id
-                  ? <Loader2 className="w-3.5 h-3.5 spin text-red-400" />
+                  ? <Loader2 className="w-3.5 h-3.5 spin" style={{ color: '#f87171' }} />
                   : <Trash2 className="w-3.5 h-3.5" />}
               </button>
             </div>
@@ -353,8 +422,10 @@ export default function Dashboard() {
               <p className="text-[10px] truncate" style={{ color: 'rgba(255,255,255,0.25)' }}>{user?.email ?? ''}</p>
             </div>
             <button onClick={handleLogout} title="Sign out"
-              className="flex-shrink-0 transition-colors hover:text-red-400"
-              style={{ color: 'rgba(255,255,255,0.2)' }}>
+              className="flex-shrink-0 transition-colors"
+              style={{ color: 'rgba(255,255,255,0.2)' }}
+              onMouseEnter={e => e.currentTarget.style.color = '#f87171'}
+              onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.2)'}>
               <LogOut className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -404,12 +475,12 @@ export default function Dashboard() {
                 </div>
 
                 <h2 className="text-xl font-bold text-white mb-2">
-                  {documents.length === 0 ? 'Add documents to begin' : 'Ask anything'}
+                  {documents.length === 0 ? 'Add knowledge to begin' : 'Ask anything'}
                 </h2>
                 <p className="text-sm mb-6 max-w-xs leading-relaxed" style={{ color: 'rgba(226,232,240,0.4)' }}>
                   {documents.length === 0
-                    ? 'Upload one or more PDFs. The AI will index and answer questions across all of them.'
-                    : 'Your documents are indexed and ready. Ask a question or try a suggestion below.'}
+                    ? 'Upload PDFs or add text notes. The AI will index and answer questions across all of them.'
+                    : 'Your knowledge base is indexed and ready. Ask a question or try a suggestion below.'}
                 </p>
 
                 {documents.length > 0 && (
@@ -519,6 +590,133 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
+      {/* ════════════════════
+          TEXT NOTE MODAL
+      ════════════════════ */}
+      {isNoteModalOpen && (
+        <div
+          className="note-modal-overlay"
+          onClick={() => { if (!isSavingNote) { setNoteModalOpen(false); setNoteError(null); } }}
+        >
+          <div
+            className="note-modal-card"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div style={{
+                  width: '36px', height: '36px', borderRadius: '10px',
+                  background: 'rgba(59,130,246,0.12)', border: '1px solid rgba(59,130,246,0.25)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <NotebookPen style={{ width: '18px', height: '18px', color: '#60a5fa' }} />
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#fff', margin: 0 }}>Add Text Note</h3>
+                  <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>Saved to your knowledge base for AI queries</p>
+                </div>
+              </div>
+              <button
+                onClick={() => { if (!isSavingNote) { setNoteModalOpen(false); setNoteError(null); } }}
+                style={{ color: 'rgba(255,255,255,0.25)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px' }}
+                onMouseEnter={e => e.currentTarget.style.color = 'rgba(255,255,255,0.6)'}
+                onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.25)'}
+              >
+                <X style={{ width: '18px', height: '18px' }} />
+              </button>
+            </div>
+
+            {/* Error */}
+            {noteError && (
+              <div style={{
+                padding: '10px 14px', borderRadius: '10px', marginBottom: '14px',
+                background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)',
+                color: '#f87171', fontSize: '13px', fontWeight: 500,
+              }}>
+                {noteError}
+              </div>
+            )}
+
+            {/* Title */}
+            <div style={{ marginBottom: '12px' }}>
+              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'rgba(226,232,240,0.5)', marginBottom: '6px', letterSpacing: '0.04em' }}>TITLE</label>
+              <input
+                type="text"
+                value={noteTitle}
+                onChange={e => setNoteTitle(e.target.value)}
+                placeholder="e.g. Meeting notes, Research findings…"
+                disabled={isSavingNote}
+                style={{
+                  width: '100%', padding: '10px 14px', borderRadius: '10px',
+                  fontSize: '14px', fontFamily: 'Inter, sans-serif', color: '#e2e8f0',
+                  background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
+                  outline: 'none', transition: 'border-color 0.2s',
+                }}
+                onFocus={e => e.target.style.borderColor = 'rgba(59,130,246,0.5)'}
+                onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.1)'}
+              />
+            </div>
+
+            {/* Content */}
+            <div style={{ marginBottom: '18px' }}>
+              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'rgba(226,232,240,0.5)', marginBottom: '6px', letterSpacing: '0.04em' }}>CONTENT</label>
+              <textarea
+                value={noteContent}
+                onChange={e => setNoteContent(e.target.value)}
+                placeholder="Paste or type your text here. This will be chunked, embedded, and indexed — just like a PDF."
+                disabled={isSavingNote}
+                rows={8}
+                style={{
+                  width: '100%', padding: '12px 14px', borderRadius: '10px',
+                  fontSize: '14px', fontFamily: 'Inter, sans-serif', color: '#e2e8f0',
+                  background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
+                  outline: 'none', resize: 'vertical', minHeight: '140px', lineHeight: '1.6',
+                  transition: 'border-color 0.2s',
+                }}
+                onFocus={e => e.target.style.borderColor = 'rgba(59,130,246,0.5)'}
+                onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.1)'}
+              />
+            </div>
+
+            {/* Actions */}
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+              <button
+                onClick={() => { if (!isSavingNote) { setNoteModalOpen(false); setNoteError(null); } }}
+                disabled={isSavingNote}
+                style={{
+                  padding: '10px 20px', borderRadius: '10px', fontSize: '13px', fontWeight: 600,
+                  color: 'rgba(255,255,255,0.5)', background: 'rgba(255,255,255,0.05)',
+                  border: '1px solid rgba(255,255,255,0.08)', cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; e.currentTarget.style.color = 'rgba(255,255,255,0.7)'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.color = 'rgba(255,255,255,0.5)'; }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveNote}
+                disabled={!noteTitle.trim() || !noteContent.trim() || isSavingNote}
+                style={{
+                  padding: '10px 24px', borderRadius: '10px', fontSize: '13px', fontWeight: 600,
+                  color: '#fff', background: 'linear-gradient(135deg, #3b82f6, #6366f1)',
+                  border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
+                  boxShadow: '0 4px 20px rgba(59,130,246,0.35)',
+                  opacity: (!noteTitle.trim() || !noteContent.trim() || isSavingNote) ? 0.4 : 1,
+                  transition: 'all 0.2s',
+                }}
+              >
+                {isSavingNote
+                  ? <><Loader2 className="spin" style={{ width: '14px', height: '14px' }} /> Indexing…</>
+                  : <><Sparkles style={{ width: '14px', height: '14px' }} /> Save to Vault</>
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

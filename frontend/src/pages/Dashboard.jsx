@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   BrainCircuit, UploadCloud, Trash2, Send, Bot,
-  User, File, Loader2, LogOut, Menu, X, Plus, Sparkles
+  User, File, Loader2, LogOut, Menu, X, Plus, Sparkles,
+  MessageSquare, PenLine
 } from 'lucide-react';
 import Logo from '../components/Logo';
 import InteractiveBackground from '../components/InteractiveBackground';
@@ -15,15 +16,20 @@ const EMPTY_STATE_TIPS = [
 ];
 
 export default function Dashboard() {
-  const [documents, setDocuments]   = useState([]);
-  const [messages, setMessages]     = useState([]);
-  const [input, setInput]           = useState('');
-  const [isUploading, setIsUploading] = useState(false);
+  const [documents, setDocuments]       = useState([]);
+  const [messages, setMessages]         = useState([]);
+  const [input, setInput]               = useState('');
+  const [isUploading, setIsUploading]   = useState(false);
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [isSidebarOpen, setSidebarOpen] = useState(false);
-  const [deletingId, setDeletingId] = useState(null);
-  const [user, setUser]             = useState(null);
-  const [tipIdx]                    = useState(() => Math.floor(Math.random() * EMPTY_STATE_TIPS.length));
+  const [deletingId, setDeletingId]     = useState(null);
+  const [user, setUser]                 = useState(null);
+  const [tipIdx]                        = useState(() => Math.floor(Math.random() * EMPTY_STATE_TIPS.length));
+
+  // ── Chat history state ──
+  const [chatList, setChatList]         = useState([]);
+  const [activeChatId, setActiveChatId] = useState(null);
+  const [deletingChatId, setDeletingChatId] = useState(null);
 
   const messagesEndRef = useRef(null);
   const fileInputRef   = useRef(null);
@@ -34,6 +40,7 @@ export default function Dashboard() {
     if (!token) { navigate('/login'); return; }
     fetchDocuments();
     fetchUser();
+    fetchChatList();
   }, []);
 
   useEffect(() => {
@@ -45,6 +52,9 @@ export default function Dashboard() {
 
   const API = import.meta.env.VITE_API_URL;
 
+  /* ════════════════════════════
+     USER & DOCUMENTS (unchanged)
+  ════════════════════════════ */
   const fetchUser = async () => {
     try {
       const res = await fetch(`${API}/api/auth/me`, { headers: getHeaders() });
@@ -91,6 +101,58 @@ export default function Dashboard() {
     finally { setDeletingId(null); }
   };
 
+  /* ════════════════════════════
+     CHAT HISTORY FUNCTIONS
+  ════════════════════════════ */
+  const fetchChatList = async () => {
+    try {
+      const res = await fetch(`${API}/api/chats`, { headers: getHeaders() });
+      if (res.status === 401) { handleLogout(); return; }
+      if (res.ok) setChatList(await res.json());
+    } catch (err) { console.error(err); }
+  };
+
+  const handleNewChat = () => {
+    setActiveChatId(null);
+    setMessages([]);
+  };
+
+  const handleLoadChat = async (chatId) => {
+    if (chatId === activeChatId) return;
+    try {
+      const res = await fetch(`${API}/api/chats/${chatId}`, { headers: getHeaders() });
+      if (res.status === 401) { handleLogout(); return; }
+      if (!res.ok) return;
+      const chat = await res.json();
+      setActiveChatId(chat._id);
+      setMessages(chat.messages.map((m) => ({ role: m.role, content: m.content })));
+      // Close sidebar on mobile after selecting
+      setSidebarOpen(false);
+    } catch (err) { console.error(err); }
+  };
+
+  const handleDeleteChat = async (chatId) => {
+    setDeletingChatId(chatId);
+    try {
+      const res = await fetch(`${API}/api/chats/${chatId}`, {
+        method: 'DELETE', headers: getHeaders(),
+      });
+      if (res.status === 401) return handleLogout();
+      if (res.ok) {
+        setChatList((prev) => prev.filter((c) => c._id !== chatId));
+        // If we deleted the active chat, reset to new chat
+        if (activeChatId === chatId) {
+          setActiveChatId(null);
+          setMessages([]);
+        }
+      }
+    } catch (err) { console.error(err); }
+    finally { setDeletingChatId(null); }
+  };
+
+  /* ════════════════════════════
+     SEND MESSAGE (with chatId)
+  ════════════════════════════ */
   const handleSend = async () => {
     if (!input.trim() || isChatLoading) return;
     const userMsg = { role: 'user', content: input };
@@ -101,11 +163,19 @@ export default function Dashboard() {
       const res = await fetch(`${API}/api/ai/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...getHeaders() },
-        body: JSON.stringify({ message: userMsg.content }),
+        body: JSON.stringify({ message: userMsg.content, chatId: activeChatId }),
       });
       if (res.status === 401) return handleLogout();
       const data = await res.json();
       setMessages((p) => [...p, { role: 'ai', content: data.answer }]);
+
+      // If this was a new chat, capture the chatId
+      if (!activeChatId && data.chatId) {
+        setActiveChatId(data.chatId);
+      }
+
+      // Refresh chat list to show updated/new entry
+      fetchChatList();
     } catch {
       setMessages((p) => [...p, { role: 'ai', content: 'Connection error. Please try again.' }]);
     } finally { setIsChatLoading(false); }
@@ -146,8 +216,71 @@ export default function Dashboard() {
           </button>
         </div>
 
-        {/* Upload */}
-        <div className="px-3 py-4 flex-shrink-0">
+        {/* ── New Chat Button ── */}
+        <div className="px-3 pt-4 pb-2 flex-shrink-0">
+          <button
+            onClick={handleNewChat}
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-[13px] font-semibold transition-all duration-200"
+            style={{
+              background: 'linear-gradient(135deg, rgba(124,58,237,0.15), rgba(79,70,229,0.15))',
+              border: '1px solid rgba(124,58,237,0.3)',
+              color: '#c4b5fd',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.background = 'linear-gradient(135deg, rgba(124,58,237,0.25), rgba(79,70,229,0.25))';
+              e.currentTarget.style.borderColor = 'rgba(124,58,237,0.5)';
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.background = 'linear-gradient(135deg, rgba(124,58,237,0.15), rgba(79,70,229,0.15))';
+              e.currentTarget.style.borderColor = 'rgba(124,58,237,0.3)';
+            }}
+          >
+            <PenLine className="w-3.5 h-3.5" /> New Chat
+          </button>
+        </div>
+
+        {/* ── Chat List ── */}
+        <div className="px-3 pb-2 flex-shrink-0" style={{ maxHeight: '35%', overflowY: 'auto' }}>
+          <p className="sidebar-section-label">
+            Chats · {chatList.length}
+          </p>
+
+          {chatList.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-6 px-2 text-center rounded-xl"
+              style={{ border: '1px dashed rgba(255,255,255,0.06)' }}>
+              <MessageSquare className="w-5 h-5 mb-1.5" style={{ color: 'rgba(255,255,255,0.12)' }} />
+              <p className="text-[11px]" style={{ color: 'rgba(255,255,255,0.2)' }}>
+                No conversations yet
+              </p>
+            </div>
+          )}
+
+          {chatList.map((chat) => (
+            <div
+              key={chat._id}
+              className={`chat-item chat-slide-in ${activeChatId === chat._id ? 'active' : ''}`}
+              onClick={() => handleLoadChat(chat._id)}
+            >
+              <MessageSquare className="w-3.5 h-3.5 flex-shrink-0" style={{ color: activeChatId === chat._id ? '#a78bfa' : 'inherit' }} />
+              <span className="text-xs truncate flex-1">{chat.title}</span>
+              <button
+                className="chat-delete"
+                onClick={(e) => { e.stopPropagation(); handleDeleteChat(chat._id); }}
+                disabled={deletingChatId === chat._id}
+              >
+                {deletingChatId === chat._id
+                  ? <Loader2 className="w-3 h-3 spin text-red-400" />
+                  : <Trash2 className="w-3 h-3" />}
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {/* ── Divider ── */}
+        <div className="mx-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
+
+        {/* ── Upload Documents ── */}
+        <div className="px-3 py-3 flex-shrink-0">
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
@@ -165,17 +298,16 @@ export default function Dashboard() {
           <input ref={fileInputRef} type="file" multiple accept=".pdf" className="hidden" onChange={handleFileUpload} />
         </div>
 
-        {/* Document list */}
+        {/* ── Document list ── */}
         <div className="flex-1 overflow-y-auto scrollbar-none px-3 pb-3">
-          <p className="text-[10px] font-bold tracking-[0.15em] uppercase px-1 pb-2"
-            style={{ color: 'rgba(255,255,255,0.2)' }}>
+          <p className="sidebar-section-label">
             Documents · {documents.length}
           </p>
 
           {documents.length === 0 && !isUploading && (
-            <div className="flex flex-col items-center justify-center py-10 px-2 text-center rounded-xl"
+            <div className="flex flex-col items-center justify-center py-8 px-2 text-center rounded-xl"
               style={{ border: '1px dashed rgba(255,255,255,0.06)' }}>
-              <UploadCloud className="w-6 h-6 mb-2" style={{ color: 'rgba(255,255,255,0.12)' }} />
+              <UploadCloud className="w-5 h-5 mb-1.5" style={{ color: 'rgba(255,255,255,0.12)' }} />
               <p className="text-[11px]" style={{ color: 'rgba(255,255,255,0.2)' }}>
                 Upload PDFs to get started
               </p>

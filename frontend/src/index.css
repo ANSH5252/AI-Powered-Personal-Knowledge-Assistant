@@ -290,20 +290,23 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.5rem;
+  padding: 0.45rem 0.625rem;
   border-radius: 0.5rem;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-  color: rgba(226,232,240,0.55);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  color: rgba(226,232,240,0.65);
   position: relative;
+  border: 1px solid rgba(255,255,255,0.05);
+  background: rgba(255,255,255,0.03);
 }
 .chat-item:hover {
-  background: rgba(255,255,255,0.04);
-  color: rgba(226,232,240,0.85);
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.09);
+  color: rgba(226,232,240,0.9);
 }
 .chat-item.active {
   background: rgba(124,58,237,0.12);
-  border: 1px solid rgba(124,58,237,0.25);
+  border: 1px solid rgba(124,58,237,0.3);
   color: #c4b5fd;
 }
 .chat-item .chat-delete {

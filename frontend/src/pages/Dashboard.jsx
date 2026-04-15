@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  BrainCircuit, UploadCloud, Trash2, Send, Bot,
-  User, File, FileText, Loader2, LogOut, Menu, X, Plus, Sparkles,
-  MessageSquare, PenLine, NotebookPen
+  BrainCircuit, UploadCloud, Trash2, Send, Bot, Sparkles,
+  File, FileText, Loader2, LogOut, X, Plus,
+  MessageSquare, PenLine, NotebookPen, PanelLeftClose, PanelLeft
 } from 'lucide-react';
+
 import Logo from '../components/Logo';
 import InteractiveBackground from '../components/InteractiveBackground';
 
@@ -22,6 +23,7 @@ export default function Dashboard() {
   const [isUploading, setIsUploading]   = useState(false);
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [isSidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [deletingId, setDeletingId]     = useState(null);
   const [user, setUser]                 = useState(null);
   const [tipIdx]                        = useState(() => Math.floor(Math.random() * EMPTY_STATE_TIPS.length));
@@ -220,6 +222,7 @@ export default function Dashboard() {
 
   const initials = user?.name?.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() ?? '?';
 
+
   return (
     <div className="flex h-screen bg-transparent text-[#e2e8f0] overflow-hidden relative">
       <InteractiveBackground />
@@ -238,19 +241,17 @@ export default function Dashboard() {
       ════════════════════ */}
       <aside
         className={[
-          'fixed lg:static inset-y-0 left-0 z-30 flex flex-col w-[260px] sidebar',
-          'transition-transform duration-300 ease-in-out',
+          'fixed lg:static inset-y-0 left-0 z-30 flex flex-col sidebar',
+          'transition-all duration-300 ease-in-out',
+          sidebarCollapsed ? 'w-0 overflow-hidden lg:w-0' : 'w-[260px]',
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
         ].join(' ')}
+        style={{ minWidth: sidebarCollapsed ? 0 : undefined }}
       >
         {/* Logo */}
-        <div className="flex items-center justify-between h-[60px] px-4 flex-shrink-0"
+        <div className="flex items-center h-[60px] px-4 flex-shrink-0"
           style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
           <Logo size="sm" />
-          <button onClick={() => setSidebarOpen(false)} className="lg:hidden hover:text-white transition-colors"
-            style={{ color: 'rgba(255,255,255,0.3)' }}>
-            <X className="w-4 h-4" />
-          </button>
         </div>
 
         {/* ── New Chat Button ── */}
@@ -277,18 +278,20 @@ export default function Dashboard() {
         </div>
 
         {/* ── Chat List ── */}
-        <div className="px-3 pb-2 flex-shrink-0" style={{ maxHeight: '35%', overflowY: 'auto' }}>
-          <p className="sidebar-section-label">
-            Chats · {chatList.length}
-          </p>
+        <div className="px-3 pb-2 flex-shrink-0">
+          <p className="sidebar-section-label">Chats · {chatList.length}</p>
+        </div>
+        <div className="scrollbar-none px-3 pb-2 flex-shrink-0"
+          style={{ maxHeight: '200px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '3px' }}>
 
           {chatList.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-6 px-2 text-center rounded-xl"
-              style={{ border: '1px dashed rgba(255,255,255,0.06)' }}>
-              <MessageSquare className="w-5 h-5 mb-1.5" style={{ color: 'rgba(255,255,255,0.12)' }} />
-              <p className="text-[11px]" style={{ color: 'rgba(255,255,255,0.2)' }}>
-                No conversations yet
-              </p>
+            <div style={{
+              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+              padding: '16px 8px', textAlign: 'center', borderRadius: '10px',
+              border: '1px dashed rgba(255,255,255,0.07)',
+            }}>
+              <MessageSquare style={{ width: '14px', height: '14px', marginBottom: '4px', color: 'rgba(255,255,255,0.1)' }} />
+              <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.18)', margin: 0 }}>No conversations yet</p>
             </div>
           )}
 
@@ -298,7 +301,7 @@ export default function Dashboard() {
               className={`chat-item chat-slide-in ${activeChatId === chat._id ? 'active' : ''}`}
               onClick={() => handleLoadChat(chat._id)}
             >
-              <MessageSquare className="w-3.5 h-3.5 flex-shrink-0" style={{ color: activeChatId === chat._id ? '#a78bfa' : 'inherit' }} />
+              <MessageSquare className="w-3.5 h-3.5 flex-shrink-0" style={{ color: activeChatId === chat._id ? '#a78bfa' : 'rgba(255,255,255,0.35)' }} />
               <span className="text-xs truncate flex-1">{chat.title}</span>
               <button
                 className="chat-delete"
@@ -316,94 +319,101 @@ export default function Dashboard() {
         {/* ── Divider ── */}
         <div className="mx-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
 
-        {/* ── Upload / Add Note Buttons ── */}
-        <div className="px-3 py-3 flex-shrink-0" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isUploading}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-[13px] font-semibold transition-all duration-200 disabled:opacity-50"
-            style={{
-              background: 'rgba(124,58,237,0.1)',
-              border: '1px solid rgba(124,58,237,0.25)',
-              color: '#c4b5fd',
-            }}
-          >
-            {isUploading
-              ? <><Loader2 className="w-3.5 h-3.5 spin" /> Indexing documents…</>
-              : <><Plus className="w-3.5 h-3.5" /> Add documents</>}
-          </button>
+        {/* ── Knowledge Base section ── */}
+        <div className="flex-1 overflow-y-auto scrollbar-none px-3 pt-3 pb-3">
+          <p className="sidebar-section-label">Knowledge Base · {documents.length}</p>
+
+          {/* Add buttons */}
+          <div style={{ display: 'flex', gap: '5px', marginBottom: '8px' }}>
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+              style={{
+                flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px',
+                padding: '7px 0', borderRadius: '8px', fontSize: '11px', fontWeight: 600,
+                background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.18)',
+                color: '#a78bfa', cursor: 'pointer', transition: 'all 0.15s',
+                opacity: isUploading ? 0.4 : 1,
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'rgba(124,58,237,0.16)'; e.currentTarget.style.borderColor = 'rgba(124,58,237,0.35)'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'rgba(124,58,237,0.08)'; e.currentTarget.style.borderColor = 'rgba(124,58,237,0.18)'; }}
+            >
+              {isUploading
+                ? <><Loader2 style={{ width: '11px', height: '11px' }} className="spin" /> Indexing…</>
+                : <><UploadCloud style={{ width: '11px', height: '11px' }} /> PDF</>}
+            </button>
+            <button
+              onClick={() => { setNoteModalOpen(true); setNoteError(null); }}
+              style={{
+                flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px',
+                padding: '7px 0', borderRadius: '8px', fontSize: '11px', fontWeight: 600,
+                background: 'rgba(59,130,246,0.06)', border: '1px solid rgba(59,130,246,0.15)',
+                color: '#60a5fa', cursor: 'pointer', transition: 'all 0.15s',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'rgba(59,130,246,0.14)'; e.currentTarget.style.borderColor = 'rgba(59,130,246,0.3)'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'rgba(59,130,246,0.06)'; e.currentTarget.style.borderColor = 'rgba(59,130,246,0.15)'; }}
+            >
+              <NotebookPen style={{ width: '11px', height: '11px' }} /> Note
+            </button>
+          </div>
           <input ref={fileInputRef} type="file" multiple accept=".pdf" className="hidden" onChange={handleFileUpload} />
 
-          <button
-            onClick={() => { setNoteModalOpen(true); setNoteError(null); }}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-[13px] font-semibold transition-all duration-200"
-            style={{
-              background: 'rgba(59,130,246,0.08)',
-              border: '1px solid rgba(59,130,246,0.2)',
-              color: '#93c5fd',
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.background = 'rgba(59,130,246,0.15)';
-              e.currentTarget.style.borderColor = 'rgba(59,130,246,0.35)';
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.background = 'rgba(59,130,246,0.08)';
-              e.currentTarget.style.borderColor = 'rgba(59,130,246,0.2)';
-            }}
-          >
-            <NotebookPen className="w-3.5 h-3.5" /> Add text note
-          </button>
-        </div>
-
-        {/* ── Document list ── */}
-        <div className="flex-1 overflow-y-auto scrollbar-none px-3 pb-3">
-          <p className="sidebar-section-label">
-            Documents · {documents.length}
-          </p>
-
           {documents.length === 0 && !isUploading && (
-            <div className="flex flex-col items-center justify-center py-8 px-2 text-center rounded-xl"
-              style={{ border: '1px dashed rgba(255,255,255,0.06)' }}>
-              <UploadCloud className="w-5 h-5 mb-1.5" style={{ color: 'rgba(255,255,255,0.12)' }} />
-              <p className="text-[11px]" style={{ color: 'rgba(255,255,255,0.2)' }}>
-                Upload PDFs or add text notes
+            <div style={{
+              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+              padding: '20px 8px', textAlign: 'center', borderRadius: '10px',
+              border: '1px dashed rgba(255,255,255,0.07)',
+            }}>
+              <BrainCircuit style={{ width: '16px', height: '16px', marginBottom: '6px', color: 'rgba(255,255,255,0.1)' }} />
+              <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.18)', margin: 0, lineHeight: 1.4 }}>
+                Upload PDFs or add text notes to build<br/>your knowledge base
               </p>
             </div>
           )}
 
-          {documents.map((doc) => (
-            <div key={doc._id}
-              className="group flex items-center gap-2 px-2 py-2 rounded-lg cursor-default transition-colors duration-150"
-              style={{ color: 'rgba(226,232,240,0.55)' }}
-              onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.04)'}
-              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-            >
-              {doc.docType === 'text'
-                ? <FileText className="w-3.5 h-3.5 flex-shrink-0" style={{ color: '#60a5fa' }} />
-                : <File className="w-3.5 h-3.5 flex-shrink-0" style={{ color: '#a78bfa' }} />
-              }
-              <span className="text-xs truncate flex-1">{doc.originalName}</span>
-              {doc.docType === 'text' && (
-                <span style={{
-                  fontSize: '9px', fontWeight: 600, color: '#60a5fa',
-                  background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.2)',
-                  borderRadius: '4px', padding: '1px 5px', flexShrink: 0, letterSpacing: '0.04em',
-                }}>TXT</span>
-              )}
-              <button
-                onClick={() => handleDelete(doc._id)}
-                disabled={deletingId === doc._id}
-                className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-all duration-150"
-                style={{ color: 'rgba(255,255,255,0.2)' }}
-                onMouseEnter={e => e.currentTarget.style.color = '#f87171'}
-                onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.2)'}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+            {documents.map((doc) => (
+              <div key={doc._id}
+                className="group"
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '8px',
+                  padding: '7px 10px', borderRadius: '8px', cursor: 'default',
+                  border: '1px solid rgba(255,255,255,0.05)',
+                  background: 'rgba(255,255,255,0.025)',
+                  transition: 'background 0.15s, border-color 0.15s',
+                  color: 'rgba(226,232,240,0.6)',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.06)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.09)'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.025)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)'; }}
               >
-                {deletingId === doc._id
-                  ? <Loader2 className="w-3.5 h-3.5 spin" style={{ color: '#f87171' }} />
-                  : <Trash2 className="w-3.5 h-3.5" />}
-              </button>
-            </div>
-          ))}
+                {doc.docType === 'text'
+                  ? <FileText style={{ width: '14px', height: '14px', flexShrink: 0, color: '#60a5fa' }} />
+                  : <File style={{ width: '14px', height: '14px', flexShrink: 0, color: '#a78bfa' }} />
+                }
+                <span style={{ fontSize: '11px', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{doc.originalName}</span>
+                <span style={{
+                  fontSize: '8px', fontWeight: 700, flexShrink: 0, letterSpacing: '0.06em',
+                  padding: '2px 6px', borderRadius: '4px',
+                  ...(doc.docType === 'text'
+                    ? { color: '#60a5fa', background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.18)' }
+                    : { color: '#a78bfa', background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.18)' }
+                  ),
+                }}>{doc.docType === 'text' ? 'TXT' : 'PDF'}</span>
+                <button
+                  onClick={() => handleDelete(doc._id)}
+                  disabled={deletingId === doc._id}
+                  className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-all duration-150"
+                  style={{ color: 'rgba(255,255,255,0.2)', background: 'none', border: 'none', cursor: 'pointer', padding: '2px' }}
+                  onMouseEnter={e => e.currentTarget.style.color = '#f87171'}
+                  onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.2)'}
+                >
+                  {deletingId === doc._id
+                    ? <Loader2 style={{ width: '12px', height: '12px', color: '#f87171' }} className="spin" />
+                    : <Trash2 style={{ width: '12px', height: '12px' }} />}
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* User */}
@@ -440,13 +450,28 @@ export default function Dashboard() {
         {/* Topbar */}
         <header className="flex items-center gap-3 h-[60px] px-5 flex-shrink-0"
           style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', background: 'rgba(7,7,10,0.8)', backdropFilter: 'blur(12px)' }}>
-          <button onClick={() => setSidebarOpen(true)} className="lg:hidden hover:text-white transition-colors"
-            style={{ color: 'rgba(255,255,255,0.3)' }}>
-            <Menu className="w-5 h-5" />
+          {/* Sidebar toggle — always visible */}
+          <button
+            onClick={() => sidebarCollapsed ? setSidebarCollapsed(false) : (window.innerWidth >= 1024 ? setSidebarCollapsed(true) : setSidebarOpen(v => !v))}
+            title={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+            style={{ color: 'rgba(255,255,255,0.3)', width: '32px', height: '32px', borderRadius: '8px',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+            onMouseEnter={e => { e.currentTarget.style.color = 'rgba(255,255,255,0.7)'; e.currentTarget.style.background = 'rgba(255,255,255,0.06)'; }}
+            onMouseLeave={e => { e.currentTarget.style.color = 'rgba(255,255,255,0.3)'; e.currentTarget.style.background = 'transparent'; }}
+          >
+            {sidebarCollapsed ? <PanelLeft className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}
           </button>
-          <div className="flex items-center gap-2" style={{ color: 'rgba(255,255,255,0.25)' }}>
-            <Sparkles className="w-3.5 h-3.5" />
-            <span className="text-xs font-semibold tracking-wide">AI Assistant</span>
+
+          {/* Brand label */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{
+              width: '28px', height: '28px', borderRadius: '8px',
+              background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.25)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <Bot style={{ width: '15px', height: '15px', color: '#a78bfa' }} />
+            </div>
+            <span style={{ fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.7)', letterSpacing: '-0.01em' }}>NeuralVault Agent</span>
           </div>
 
           {/* Doc count badge */}
